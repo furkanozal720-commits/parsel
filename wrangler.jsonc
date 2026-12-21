@@ -17,7 +17,7 @@
   ],
   "vars": {
     "PRICE": "50",
-    "PAY_INFO": "IBAN: TR00 0000 0000 0000 0000 0000 00 - Ad Soyad",
+    "PAY_INFO": "IBAN: TR43 0082 9000 0949 1644 7443 76 - Furkan Özal",
     "DAILY_WRITE_LIMIT": "1500"
   }
 }
