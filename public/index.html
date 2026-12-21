@@ -26,7 +26,7 @@ input{width:100%;padding:10px 12px;border:1px solid #cfd1d7;border-radius:8px;fo
 #err{color:#b3261e;font-size:13px;margin-top:10px;min-height:18px}.sum{color:var(--mut);margin:0}
 .pay{background:#f6f7f9;border-radius:8px;padding:12px;margin:14px 0;font-size:14px;word-break:break-word}
 </style>
-<header><div><h1>Parsel</h1><p class="sub">Beyaz bir tuval, 100 parça. Bir alan seç, görselini yerleştir; tıklayan herkes doğrudan siteni açsın.</p></div>
+<header><div><h1>Parsel</h1><p class="sub">Beyaz bir tuval, 200 parça. Bir alan seç, görselini yerleştir; tıklayan herkes doğrudan siteni açsın.</p></div>
 <div class="stats"><div><b id="s1">–</b><span>Satılan</span></div><div><b id="s2">–</b><span>Boş</span></div><div><b id="s3">–</b><span>Kare fiyatı</span></div></div></header>
 <main><div id="board"><div id="sel"></div></div>
 <p id="tip">Satın almak için boş bir alanın üzerinde parmağını/fareni sürükle. Çizgili alanlar ödeme onayı bekliyor.</p></main>
@@ -42,7 +42,7 @@ input{width:100%;padding:10px 12px;border:1px solid #cfd1d7;border-radius:8px;fo
 <script>
 const $=s=>document.querySelector(s),B=$('#board'),S=$('#sel');let C,P=[],pos=null,cur=null;
 const occ=(x,y,w,h)=>P.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y);
-async function load(){C=await(await fetch('/api/config')).json();P=await(await fetch('/api/parcels')).json();B.style.backgroundSize=100/C.cols+'% '+100/C.rows+'%';draw()}
+async function load(){C=await(await fetch('/api/config')).json();P=await(await fetch('/api/parcels')).json();B.style.aspectRatio=C.cols+'/'+C.rows;B.style.backgroundSize=100/C.cols+'% '+100/C.rows+'%';draw()}
 function draw(){B.querySelectorAll('.p').forEach(e=>e.remove());let sold=0;
 for(const p of P){const paid=p.status=='paid',e=document.createElement(paid?'a':'div');e.className='p'+(paid?'':' pend');
 Object.assign(e.style,{left:p.x/C.cols*100+'%',top:p.y/C.rows*100+'%',width:p.w/C.cols*100+'%',height:p.h/C.rows*100+'%'});
