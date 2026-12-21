@@ -1,14 +1,711 @@
-<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Yönetim</title>
-<style>body{font:15px system-ui;max-width:760px;margin:30px auto;padding:0 16px}.c{border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0}button{padding:8px 12px;border:0;border-radius:6px;background:#d9482b;color:#fff;cursor:pointer;margin-right:6px}button.g{background:#e9eaee;color:#222}input{padding:8px;border:1px solid #ccc;border-radius:6px}small{color:#666}</style>
-<h2>Yönetim paneli</h2><input id=k type=password placeholder="Yönetici anahtarı"> <button onclick=ld()>Giriş</button><div id=m></div>
-<h3>Ödeme bekleyenler</h3><div id=a></div><h3>Yayındaki reklamlar</h3><div id=b></div>
+
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parsel | Yönetim Paneli</title>
+<meta name="theme-color" content="#14243d">
+
+<style>
+:root{
+  --navy:#14243d;
+  --ink:#1b2940;
+  --mut:#718096;
+  --bg:#f3f5f9;
+  --white:#fff;
+  --line:#e4e9f0;
+  --acc:#e45b36;
+  --green:#16865b;
+  --red:#c53d3d;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;
+}
+
+.topbar{
+  background:var(--navy);
+  color:white;
+  padding:19px 25px;
+  box-shadow:0 4px 20px rgba(20,36,61,.12);
+}
+
+.top-inner{
+  max-width:1200px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo{
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:white;
+  color:var(--navy);
+  font-size:21px;
+  font-weight:900;
+}
+
+.brand strong{
+  font:700 25px Georgia,serif;
+}
+
+.brand small{
+  display:block;
+  color:#b8c6d9;
+  font-size:11px;
+}
+
+.status{
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.16);
+  padding:7px 12px;
+  border-radius:20px;
+  color:#dce7f5;
+  font-size:12px;
+}
+
+main{
+  max-width:1200px;
+  margin:35px auto;
+  padding:0 22px;
+}
+
+.welcome{
+  margin-bottom:25px;
+}
+
+.welcome h1{
+  font:700 32px Georgia,serif;
+  color:var(--navy);
+  margin:0 0 7px;
+}
+
+.welcome p{
+  color:var(--mut);
+  margin:0;
+}
+
+.login{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:23px;
+  margin-bottom:25px;
+  box-shadow:0 5px 20px rgba(20,36,61,.035);
+}
+
+.login h3{
+  margin:0 0 12px;
+  color:var(--navy);
+  font-size:16px;
+}
+
+.login-row{
+  display:flex;
+  gap:10px;
+}
+
+input{
+  width:100%;
+  min-width:0;
+  padding:12px 14px;
+  border:1px solid #d8e0eb;
+  border-radius:9px;
+  font:inherit;
+  outline:none;
+}
+
+input:focus{
+  border-color:var(--acc);
+  box-shadow:0 0 0 3px rgba(228,91,54,.1);
+}
+
+button{
+  border:0;
+  border-radius:9px;
+  padding:11px 16px;
+  font:600 13px system-ui;
+  cursor:pointer;
+  transition:.2s;
+}
+
+button:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+.primary{
+  background:var(--navy);
+  color:white;
+}
+
+.primary:hover{
+  background:#233c60;
+}
+
+.approve{
+  background:var(--green);
+  color:white;
+}
+
+.approve:hover{
+  background:#116b49;
+}
+
+.danger{
+  background:#fff0ef;
+  color:var(--red);
+}
+
+.danger:hover{
+  background:#ffe1de;
+}
+
+.neutral{
+  background:#edf1f6;
+  color:var(--navy);
+}
+
+#msg{
+  margin-top:12px;
+  color:var(--mut);
+  font-size:13px;
+}
+
+#msg.error{
+  color:var(--red);
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:30px;
+}
+
+.stat{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:20px;
+  box-shadow:0 5px 20px rgba(20,36,61,.035);
+}
+
+.stat-label{
+  color:var(--mut);
+  font-size:12px;
+  font-weight:600;
+}
+
+.stat-value{
+  display:block;
+  margin-top:6px;
+  color:var(--navy);
+  font:700 29px Georgia,serif;
+}
+
+.section{
+  margin-top:30px;
+}
+
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:14px;
+}
+
+.section-head h2{
+  color:var(--navy);
+  font:700 22px Georgia,serif;
+  margin:0;
+}
+
+.count{
+  background:#e8edf5;
+  color:var(--navy);
+  border-radius:20px;
+  padding:5px 11px;
+  font-size:11px;
+  font-weight:700;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+.c{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:19px;
+  box-shadow:0 5px 20px rgba(20,36,61,.035);
+  min-width:0;
+}
+
+.card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.code{
+  color:var(--navy);
+  font-weight:800;
+  font-size:15px;
+  word-break:break-word;
+}
+
+.tag{
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:800;
+  white-space:nowrap;
+}
+
+.tag.pending{
+  background:#fff3df;
+  color:#9b6416;
+}
+
+.tag.live{
+  background:#e2f5eb;
+  color:#18764d;
+}
+
+.details{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:13px 0;
+}
+
+.detail{
+  min-width:0;
+}
+
+.detail small{
+  display:block;
+  color:var(--mut);
+  font-size:11px;
+}
+
+.detail strong{
+  display:block;
+  color:var(--ink);
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.site-link{
+  display:block;
+  color:#376ca9;
+  font-size:12px;
+  overflow-wrap:anywhere;
+  margin:10px 0;
+}
+
+.card-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  border-top:1px solid var(--line);
+  padding-top:14px;
+  margin-top:14px;
+}
+
+.card-actions button{
+  flex:1;
+}
+
+.duration{
+  padding:10px 12px;
+  border-radius:9px;
+  background:#f1f5fa;
+  color:var(--mut);
+  font-size:12px;
+  margin-top:10px;
+}
+
+.empty{
+  background:white;
+  border:1px dashed #d6dee9;
+  border-radius:13px;
+  padding:28px;
+  text-align:center;
+  color:var(--mut);
+}
+
+footer{
+  text-align:center;
+  color:var(--mut);
+  font-size:12px;
+  padding:25px 15px 35px;
+  border-top:1px solid var(--line);
+  margin-top:50px;
+}
+
+@media(max-width:700px){
+  main{
+    margin-top:25px;
+    padding:0 13px;
+  }
+
+  .topbar{
+    padding:15px;
+  }
+
+  .welcome h1{
+    font-size:27px;
+  }
+
+  .stats{
+    gap:8px;
+  }
+
+  .stat{
+    padding:13px 10px;
+  }
+
+  .stat-value{
+    font-size:23px;
+  }
+
+  .stat-label{
+    font-size:10px;
+  }
+
+  .cards{
+    grid-template-columns:1fr;
+  }
+
+  .login-row{
+    flex-direction:column;
+  }
+
+  .login-row button{
+    width:100%;
+  }
+
+  .details{
+    gap:9px;
+  }
+
+  .status{
+    font-size:10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="logo">P</div>
+      <div>
+        <strong>Parsel</strong>
+        <small>Yönetim Merkezi</small>
+      </div>
+    </div>
+    <div class="status">Yönetici Paneli</div>
+  </div>
+</div>
+
+<main>
+
+  <div class="welcome">
+    <h1>Yönetim paneli</h1>
+    <p>Siparişleri, ödemeleri ve yayındaki reklamları buradan yönetebilirsin.</p>
+  </div>
+
+  <div class="login">
+    <h3>Yönetici girişi</h3>
+    <div class="login-row">
+      <input id="k" type="password" placeholder="Yönetici anahtarını gir">
+      <button class="primary" onclick="ld()">Panele giriş yap</button>
+    </div>
+    <div id="msg">Devam etmek için yönetici anahtarını gir.</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-label">Bekleyen sipariş</span>
+      <strong class="stat-value" id="st1">–</strong>
+    </div>
+
+    <div class="stat">
+      <span class="stat-label">Yayındaki reklam</span>
+      <strong class="stat-value" id="st2">–</strong>
+    </div>
+
+    <div class="stat">
+      <span class="stat-label">Satılan kare</span>
+      <strong class="stat-value" id="st3">–</strong>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Ödeme bekleyenler</h2>
+      <span class="count" id="pc">0 sipariş</span>
+    </div>
+    <div class="cards" id="a">
+      <div class="empty">Yönetici girişi bekleniyor.</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Yayındaki reklamlar</h2>
+      <span class="count" id="lc">0 reklam</span>
+    </div>
+    <div class="cards" id="b">
+      <div class="empty">Yönetici girişi bekleniyor.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Parsel Yönetim Merkezi · Yönetici işlemleri
+</footer>
+
 <script>
-const H=()=>({'x-admin-key':k.value,'content-type':'application/json'}),D=864e5,esc=t=>String(t||'').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt(0)+';');
-async function ld(){const r=await fetch('/api/admin/pending',{headers:H()});if(!r.ok){m.textContent='Anahtar yanlış';return}m.textContent='';
-const p=await r.json(),l=await(await fetch('/api/admin/live',{headers:H()})).json();
-a.innerHTML=p.map(x=>`<div class=c><b>${esc(x.code)}</b> · ${x.w*x.h} kare · ${esc(x.email)}<br>${esc(x.title)} <a href="${esc(x.url)}" target=_blank rel=noopener>${esc(x.url)}</a><br><button onclick="act('approve',${x.id})">Ödeme geldi, onayla</button><button class=g onclick="act('reject',${x.id})">Sil</button></div>`).join('')||'<small>Bekleyen yok</small>';
-const sum=l.reduce((t,x)=>t+x.w*x.h,0);
-b.innerHTML=`<small>${l.length} reklam · ${sum} kare satıldı</small>`+l.map(x=>{const left=Math.ceil((x.paid_at+30*D-Date.now())/D);
-return `<div class=c><b>${esc(x.code)}</b> · ${x.w*x.h} kare · ${esc(x.email)}<br>${esc(x.title)} <a href="${esc(x.url)}" target=_blank rel=noopener>${esc(x.url)}</a><br><small>${left>0?'Minimum süreye '+left+' gün kaldı (kaldırılamaz)':'1 ay doldu, istersen kaldırabilirsin'}</small><br>${left>0?'':`<button class=g onclick="act('reject',${x.id})">Kaldır</button>`}</div>`}).join('')}
-async function act(t,id){const r=await fetch('/api/admin/'+t,{method:'POST',headers:H(),body:JSON.stringify({id})});if(!r.ok)alert((await r.json()).error);ld()}
-</script></html>
+const H=()=>({
+  'x-admin-key':document.querySelector('#k').value,
+  'content-type':'application/json'
+});
+
+const D=864e5;
+
+const esc=t=>String(t||'').replace(/[<>&"]/g,c=>
+  '&#'+c.charCodeAt(0)+';'
+);
+
+function msg(t,error=false){
+  const m=document.querySelector('#msg');
+  m.textContent=t;
+  m.className=error?'error':'';
+}
+
+async function ld(){
+
+  msg('Veriler yükleniyor...');
+
+  try{
+
+    const r=await fetch('/api/admin/pending',{
+      headers:H()
+    });
+
+    if(!r.ok){
+      msg('Yönetici anahtarı yanlış veya erişim reddedildi.',true);
+      return;
+    }
+
+    const p=await r.json();
+
+    const lr=await fetch('/api/admin/live',{
+      headers:H()
+    });
+
+    if(!lr.ok){
+      msg('Yayındaki reklamlar alınamadı.',true);
+      return;
+    }
+
+    const l=await lr.json();
+
+    msg('Yönetici paneline başarıyla giriş yapıldı.');
+
+    document.querySelector('#st1').textContent=p.length;
+    document.querySelector('#st2').textContent=l.length;
+
+    const sum=l.reduce((t,x)=>t+x.w*x.h,0);
+
+    document.querySelector('#st3').textContent=sum;
+
+    document.querySelector('#pc').textContent=p.length+' sipariş';
+    document.querySelector('#lc').textContent=l.length+' reklam';
+
+    document.querySelector('#a').innerHTML=
+      p.map(x=>`
+        <div class="c">
+
+          <div class="card-top">
+            <span class="code">${esc(x.code)}</span>
+            <span class="tag pending">Ödeme bekliyor</span>
+          </div>
+
+          <div class="details">
+            <div class="detail">
+              <small>Reklam alanı</small>
+              <strong>${x.w} × ${x.h} (${x.w*x.h} kare)</strong>
+            </div>
+
+            <div class="detail">
+              <small>E-posta</small>
+              <strong>${esc(x.email)}</strong>
+            </div>
+
+            <div class="detail">
+              <small>Reklam başlığı</small>
+              <strong>${esc(x.title)||'Başlık yok'}</strong>
+            </div>
+          </div>
+
+          <a class="site-link"
+             href="${esc(x.url)}"
+             target="_blank"
+             rel="noopener">
+             ${esc(x.url)}
+          </a>
+
+          <div class="card-actions">
+            <button class="approve"
+              onclick="act('approve',${JSON.stringify(x.id)})">
+              ✓ Ödeme geldi, onayla
+            </button>
+
+            <button class="danger"
+              onclick="act('reject',${JSON.stringify(x.id)})">
+              Siparişi sil
+            </button>
+          </div>
+
+        </div>
+      `).join('')||'<div class="empty">Bekleyen sipariş bulunmuyor.</div>';
+
+    document.querySelector('#b').innerHTML=
+      l.map(x=>{
+
+        const left=Math.ceil(
+          (x.paid_at+30*D-Date.now())/D
+        );
+
+        return `
+          <div class="c">
+
+            <div class="card-top">
+              <span class="code">${esc(x.code)}</span>
+              <span class="tag live">Yayında</span>
+            </div>
+
+            <div class="details">
+
+              <div class="detail">
+                <small>Reklam alanı</small>
+                <strong>${x.w} × ${x.h} (${x.w*x.h} kare)</strong>
+              </div>
+
+              <div class="detail">
+                <small>E-posta</small>
+                <strong>${esc(x.email)}</strong>
+              </div>
+
+              <div class="detail">
+                <small>Reklam başlığı</small>
+                <strong>${esc(x.title)||'Başlık yok'}</strong>
+              </div>
+
+              <div class="detail">
+                <small>Yayın durumu</small>
+                <strong>${left>0?'Minimum yayın süresi devam ediyor':'Minimum süre doldu'}</strong>
+              </div>
+
+            </div>
+
+            <a class="site-link"
+               href="${esc(x.url)}"
+               target="_blank"
+               rel="noopener">
+               ${esc(x.url)}
+            </a>
+
+            <div class="duration">
+              ${left>0
+                ?'🔒 Minimum yayın süresinin bitmesine '+left+' gün kaldı. Bu reklam henüz kaldırılamaz.'
+                :'✓ Minimum 30 günlük süre doldu. Reklamı kaldırabilirsin.'}
+            </div>
+
+            ${left<=0?`
+              <div class="card-actions">
+                <button class="danger"
+                  onclick="act('reject',${JSON.stringify(x.id)})">
+                  Reklamı kaldır
+                </button>
+              </div>
+            `:''}
+
+          </div>
+        `;
+      }).join('')||'<div class="empty">Henüz yayında reklam bulunmuyor.</div>';
+
+  }catch(e){
+    msg('Sunucuya bağlanılamadı. Tekrar dene.',true);
+  }
+}
+
+async function act(t,id){
+
+  const question=t==='approve'
+    ?'Bu siparişin ödemesinin geldiğini onaylıyor musun?'
+    :'Bu reklamı/siparişi silmek istediğine emin misin?';
+
+  if(!confirm(question))return;
+
+  try{
+
+    const r=await fetch('/api/admin/'+t,{
+      method:'POST',
+      headers:H(),
+      body:JSON.stringify({id})
+    });
+
+    const d=await r.json();
+
+    if(!r.ok){
+      alert(d.error||'İşlem başarısız.');
+      return;
+    }
+
+    await ld();
+
+  }catch(e){
+    alert('Sunucuya bağlanılamadı.');
+  }
+}
+
+document.querySelector('#k').addEventListener('keydown',e=>{
+  if(e.key==='Enter')ld();
+});
+</script>
+
+</body>
+</html>
