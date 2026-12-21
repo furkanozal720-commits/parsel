@@ -1,5 +1,5 @@
 const J=(d,s=200,h={})=>new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json',...h}});
-const COLS=100,ROWS=100,CELL=10,HOLD=864e5,MAXP=1500;
+const COLS=20,ROWS=20,CELL=50,HOLD=864e5,MAXP=1500;
 export async function onRequest({request:r,env,params}){
  const seg=params.path||[],path=seg.join('/'),db=env.DB,now=Date.now(),PRICE=+env.PRICE||10;
  const LIVE=`(status='paid' OR created>${now-HOLD})`;

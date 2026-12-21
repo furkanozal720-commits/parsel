@@ -9,7 +9,7 @@ header{padding-top:40px;padding-bottom:22px;display:flex;justify-content:space-b
 h1{font:700 38px/1.05 Georgia,'Times New Roman',serif;margin:0;letter-spacing:-.025em}
 .sub{margin:8px 0 0;color:var(--mut);max-width:440px}
 .stats{display:flex;gap:26px}.stats b{display:block;font:700 24px Georgia,serif}.stats span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-#board{position:relative;width:100%;aspect-ratio:1;border:1px solid #cfd1d7;background-color:#fff;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:1% 1%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#board{position:relative;width:100%;aspect-ratio:1;border:1px solid #cfd1d7;background-color:#fff;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:5% 5%;touch-action:none;overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none}
 .p{position:absolute;background:#fff;overflow:hidden;display:block;outline:1px solid #fff}
 .p img{width:100%;height:100%;display:block;object-fit:fill;-webkit-user-drag:none}
 a.p:hover{outline:2px solid var(--acc);z-index:2}
@@ -26,7 +26,7 @@ input{width:100%;padding:10px 12px;border:1px solid #cfd1d7;border-radius:8px;fo
 #err{color:#b3261e;font-size:13px;margin-top:10px;min-height:18px}.sum{color:var(--mut);margin:0}
 .pay{background:#f6f7f9;border-radius:8px;padding:12px;margin:14px 0;font-size:14px;word-break:break-word}
 </style>
-<header><div><h1>Parsel</h1><p class="sub">Beyaz bir tuval, 10.000 kare. Bir alan seç, görselini yerleştir; tıklayan herkes doğrudan siteni açsın.</p></div>
+<header><div><h1>Parsel</h1><p class="sub">Beyaz bir tuval, 400 kare. Bir alan seç, görselini yerleştir; tıklayan herkes doğrudan siteni açsın.</p></div>
 <div class="stats"><div><b id="s1">–</b><span>Satılan</span></div><div><b id="s2">–</b><span>Boş</span></div><div><b id="s3">–</b><span>Kare fiyatı</span></div></div></header>
 <main><div id="board"><div id="sel"></div></div>
 <p id="tip">Satın almak için boş bir alanın üzerinde parmağını/fareni sürükle. Çizgili alanlar ödeme onayı bekliyor.</p></main>
@@ -42,26 +42,26 @@ input{width:100%;padding:10px 12px;border:1px solid #cfd1d7;border-radius:8px;fo
 <script>
 const $=s=>document.querySelector(s),B=$('#board'),S=$('#sel');let C,P=[],pos=null,cur=null;
 const occ=(x,y,w,h)=>P.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y);
-async function load(){C=await(await fetch('/api/config')).json();P=await(await fetch('/api/parcels')).json();draw()}
+async function load(){C=await(await fetch('/api/config')).json();P=await(await fetch('/api/parcels')).json();B.style.backgroundSize=100/C.cols+'% '+100/C.rows+'%';draw()}
 function draw(){B.querySelectorAll('.p').forEach(e=>e.remove());let sold=0;
 for(const p of P){const paid=p.status=='paid',e=document.createElement(paid?'a':'div');e.className='p'+(paid?'':' pend');
-Object.assign(e.style,{left:p.x+'%',top:p.y+'%',width:p.w+'%',height:p.h+'%'});
+Object.assign(e.style,{left:p.x/C.cols*100+'%',top:p.y/C.rows*100+'%',width:p.w/C.cols*100+'%',height:p.h/C.rows*100+'%'});
 if(paid){sold+=p.w*p.h;e.href=p.url;e.target='_blank';e.rel='noopener nofollow sponsored';e.title=p.title||p.url;
 const i=new Image();i.loading='lazy';i.alt=p.title||'';i.src='/api/img/'+p.id;e.append(i)}B.append(e)}
 const t=C.cols*C.rows;$('#s1').textContent=sold.toLocaleString('tr');$('#s2').textContent=(t-sold).toLocaleString('tr');$('#s3').textContent=C.price+' ₺'}
 const cell=e=>{const r=B.getBoundingClientRect();return[Math.min(C.cols-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*C.cols))),Math.min(C.rows-1,Math.max(0,Math.floor((e.clientY-r.top)/r.height*C.rows)))]};
 const box=(a,b)=>({x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0])+1,h:Math.abs(a[1]-b[1])+1});
-function show(s,bad){Object.assign(S.style,{display:'block',left:s.x+'%',top:s.y+'%',width:s.w+'%',height:s.h+'%',borderColor:bad?'#999':'',background:bad?'rgba(120,120,120,.2)':''})}
+function show(s,bad){Object.assign(S.style,{display:'block',left:s.x/C.cols*100+'%',top:s.y/C.rows*100+'%',width:s.w/C.cols*100+'%',height:s.h/C.rows*100+'%',borderColor:bad?'#999':'',background:bad?'rgba(120,120,120,.2)':''})}
 B.addEventListener('pointerdown',e=>{if(e.target.closest('.p'))return;pos=cell(e);B.setPointerCapture(e.pointerId);show(box(pos,pos))});
 B.addEventListener('pointermove',e=>{if(!pos)return;const s=box(pos,cell(e));show(s,occ(s.x,s.y,s.w,s.h))});
 B.addEventListener('pointerup',e=>{if(!pos)return;const s=box(pos,cell(e));pos=null;
 if(occ(s.x,s.y,s.w,s.h)){S.style.display='none';return}cur=s;
 $('#sum').textContent=`${s.w}×${s.h} = ${s.w*s.h} kare · ${s.w*s.h*C.price} ₺`;$('#err').textContent='';$('#dlg').showModal()});
 $('#cancel').onclick=()=>{$('#dlg').close();S.style.display='none'};
-function toImg(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{let sc=2;
- while(sc>=0.5){const W=Math.round(cur.w*C.cell*sc),H=Math.round(cur.h*C.cell*sc),c=document.createElement('canvas');c.width=W;c.height=H;
+function toImg(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{let sc=1;
+ while(sc>=0.25){const W=Math.round(cur.w*C.cell*sc),H=Math.round(cur.h*C.cell*sc),c=document.createElement('canvas');c.width=W;c.height=H;
  const x=c.getContext('2d'),k=Math.max(W/i.width,H/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,(W-w)/2,(H-h)/2,w,h);
- for(const q of[.85,.7,.55,.4]){const d=c.toDataURL('image/webp',q);if(d.length<55000)return ok(d)}sc-=.5}no()};i.onerror=no;i.src=URL.createObjectURL(file)})}
+ for(const q of[.85,.7,.55,.4]){const d=c.toDataURL('image/webp',q);if(d.length<55000)return ok(d)}sc-=.25}no()};i.onerror=no;i.src=URL.createObjectURL(file)})}
 $('#f').onsubmit=async e=>{e.preventDefault();const ok=$('#ok');ok.disabled=true;$('#err').textContent='';
 try{const img=await toImg($('#file').files[0]);
 const r=await fetch('/api/buy',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...cur,url:$('#url').value,title:$('#title').value,email:$('#email').value,img})});
