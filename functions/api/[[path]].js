@@ -1,0 +1,47 @@
+const J=(d,s=200,h={})=>new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json',...h}});
+const COLS=100,ROWS=100,CELL=10,HOLD=864e5,MAXP=1500;
+export async function onRequest({request:r,env,params}){
+ const seg=params.path||[],path=seg.join('/'),db=env.DB,now=Date.now(),PRICE=+env.PRICE||10;
+ const LIVE=`(status='paid' OR created>${now-HOLD})`;
+ try{
+ if(path==='config')return J({cols:COLS,rows:ROWS,cell:CELL,price:PRICE,pay:env.PAY_INFO||''},200,{'cache-control':'public,max-age=300'});
+ if(path==='parcels'){
+  const cache=caches.default,key=new Request(new URL('/api/parcels',r.url));
+  let hit=await cache.match(key);if(hit)return hit;
+  const {results}=await db.prepare(`SELECT id,x,y,w,h,url,title,status FROM parcels WHERE ${LIVE}`).all();
+  const res=J(results,200,{'cache-control':'public,max-age=60'});await cache.put(key,res.clone());return res}
+ if(seg[0]==='img'){
+  const row=await db.prepare("SELECT img FROM parcels WHERE id=? AND status='paid'").bind(+seg[1]).first();
+  if(!row)return new Response('',{status:404});
+  const [m,b]=row.img.split(',');
+  return new Response(Uint8Array.from(atob(b),c=>c.charCodeAt(0)),{headers:{'content-type':m.slice(5,m.indexOf(';')),'cache-control':'public,max-age=31536000,immutable'}})}
+ if(seg[0]==='admin'){
+  if(!env.ADMIN_KEY||r.headers.get('x-admin-key')!==env.ADMIN_KEY)return J({error:'yetkisiz'},401);
+  if(seg[1]==='pending'){const {results}=await db.prepare("SELECT id,x,y,w,h,url,title,email,code,created FROM parcels WHERE status='pending' ORDER BY id DESC").all();return J(results)}
+  if(seg[1]==='live'){const {results}=await db.prepare("SELECT id,x,y,w,h,url,title,email,code,paid_at FROM parcels WHERE status='paid' ORDER BY id DESC").all();return J(results)}
+  const {id}=await r.json(),bust=()=>caches.default.delete(new Request(new URL('/api/parcels',r.url)));
+  if(seg[1]==='approve'){await db.prepare("UPDATE parcels SET status='paid',paid_at=? WHERE id=?").bind(now,+id).run();await bust()}
+  if(seg[1]==='reject'){const row=await db.prepare("SELECT status,paid_at FROM parcels WHERE id=?").bind(+id).first();
+   if(row?.status==='paid'&&now-row.paid_at<30*864e5)return J({error:'Reklam 1 ay dolmadan kaldırılamaz'},400);
+   await db.prepare("DELETE FROM parcels WHERE id=?").bind(+id).run();await bust()}
+  return J({ok:true})}
+ if(path==='buy'&&r.method==='POST'){
+  const day=new Date().toISOString().slice(0,10);
+  const used=(await db.prepare('SELECT writes FROM usage WHERE day=?').bind(day).first())?.writes||0;
+  if(used>=(+env.DAILY_WRITE_LIMIT||1500))return J({error:'Bugünlük kapasite doldu, yarın tekrar dene.'},429);
+  await db.prepare('INSERT INTO usage(day,writes) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET writes=writes+1').bind(day).run();
+  const b=await r.json(),x=b.x|0,y=b.y|0,w=b.w|0,h=b.h|0;
+  if(w<1||h<1||x<0||y<0||x+w>COLS||y+h>ROWS)return J({error:'Geçersiz alan'},400);
+  if(!/^https?:\/\/.{3,300}$/.test(b.url||''))return J({error:'Geçerli bir site adresi gir (https://...)'},400);
+  if(!/^data:image\/(webp|png|jpeg);base64,/.test(b.img||'')||b.img.length>60000)return J({error:'Görsel geçersiz veya çok büyük'},400);
+  if(!/^\S+@\S+\.\S+$/.test(b.email||''))return J({error:'Geçerli e-posta gir'},400);
+  await db.prepare("DELETE FROM parcels WHERE status='pending' AND created<?").bind(now-HOLD).run();
+  const cnt=(await db.prepare('SELECT COUNT(*) n FROM parcels').first()).n;
+  if(cnt>=MAXP)return J({error:'Satış kapasitesi doldu'},409);
+  const clash=await db.prepare(`SELECT 1 FROM parcels WHERE ${LIVE} AND x<? AND x+w>? AND y<? AND y+h>?`).bind(x+w,x,y+h,y).first();
+  if(clash)return J({error:'Seçtiğin alanın bir kısmı artık dolu'},409);
+  const code='P'+Math.random().toString(36).slice(2,8).toUpperCase();
+  const ins=await db.prepare('INSERT INTO parcels(x,y,w,h,url,title,img,email,code,created) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(x,y,w,h,b.url,String(b.title||'').slice(0,60),b.img,b.email,code,now).run();
+  return J({id:ins.meta.last_row_id,code,total:w*h*PRICE,pay:env.PAY_INFO||''})}
+ }catch(e){return J({error:'Sunucu şu an yoğun, biraz sonra tekrar dene.'},503)}
+ return J({error:'yok'},404)}

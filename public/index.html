@@ -1,0 +1,72 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parsel · Bir kare al, sitenle görün</title>
+<meta name="description" content="10.000 karelik beyaz tuval. Bir alan satın al, görselini koy, tıklayanı sitene gönder.">
+<style>
+:root{--ink:#17181c;--mut:#6d7178;--line:#e8e9ed;--acc:#d9482b}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header,main,footer{max-width:1000px;margin:0 auto;padding:0 16px}
+header{padding-top:40px;padding-bottom:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+h1{font:700 38px/1.05 Georgia,'Times New Roman',serif;margin:0;letter-spacing:-.025em}
+.sub{margin:8px 0 0;color:var(--mut);max-width:440px}
+.stats{display:flex;gap:26px}.stats b{display:block;font:700 24px Georgia,serif}.stats span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+#board{position:relative;width:100%;aspect-ratio:1;border:1px solid #cfd1d7;background-color:#fff;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:1% 1%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.p{position:absolute;background:#fff;overflow:hidden;display:block;outline:1px solid #fff}
+.p img{width:100%;height:100%;display:block;object-fit:fill;-webkit-user-drag:none}
+a.p:hover{outline:2px solid var(--acc);z-index:2}
+.pend{background:repeating-linear-gradient(135deg,#fff 0 5px,#eceef1 5px 10px);cursor:not-allowed}
+#sel{position:absolute;border:2px solid var(--acc);background:rgba(217,72,43,.12);pointer-events:none;display:none}
+#tip{margin:12px 0 0;color:var(--mut);font-size:13px}
+footer{padding:28px 16px 50px;color:var(--mut);font-size:13px}
+dialog{border:0;border-radius:14px;padding:26px;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,20,25,.45)}
+h2{font:700 22px Georgia,serif;margin:0 0 4px}label{display:block;font-size:13px;margin:14px 0 4px;font-weight:600}
+input{width:100%;padding:10px 12px;border:1px solid #cfd1d7;border-radius:8px;font:inherit}input:focus{outline:2px solid var(--acc);border-color:transparent}
+.row{display:flex;gap:10px;margin-top:20px}button{font:inherit;font-weight:600;padding:11px 18px;border-radius:8px;border:0;cursor:pointer}
+.go{background:var(--acc);color:#fff;flex:1}.no{background:#f0f1f4}.go:disabled{opacity:.5}
+#err{color:#b3261e;font-size:13px;margin-top:10px;min-height:18px}.sum{color:var(--mut);margin:0}
+.pay{background:#f6f7f9;border-radius:8px;padding:12px;margin:14px 0;font-size:14px;word-break:break-word}
+</style>
+<header><div><h1>Parsel</h1><p class="sub">Beyaz bir tuval, 10.000 kare. Bir alan seç, görselini yerleştir; tıklayan herkes doğrudan siteni açsın.</p></div>
+<div class="stats"><div><b id="s1">–</b><span>Satılan</span></div><div><b id="s2">–</b><span>Boş</span></div><div><b id="s3">–</b><span>Kare fiyatı</span></div></div></header>
+<main><div id="board"><div id="sel"></div></div>
+<p id="tip">Satın almak için boş bir alanın üzerinde parmağını/fareni sürükle. Çizgili alanlar ödeme onayı bekliyor.</p></main>
+<footer>Satın alınan alanlar ödeme onaylandıktan sonra en az 1 ay yayında kalır.</footer>
+<dialog id="dlg"><form id="f" method="dialog"><h2>Alanı al</h2><p class="sum" id="sum"></p>
+<label>Site adresin</label><input id="url" type="url" placeholder="https://" required>
+<label>Başlık (fareyle üzerine gelince görünür)</label><input id="title" maxlength="60">
+<label>E-posta</label><input id="email" type="email" required>
+<label>Görsel</label><input id="file" type="file" accept="image/*" required>
+<div id="err"></div><div class="row"><button type="button" class="no" id="cancel">Vazgeç</button><button class="go" id="ok">Siparişi oluştur</button></div></form>
+<div id="done" hidden><h2>Sipariş alındı</h2><p class="sum">Ödeme kodun:</p><div class="pay"><b id="code"></b><br><span id="amt"></span><br><span id="pinfo"></span></div>
+<p class="sum">Ödemeyi yaparken açıklamaya kodu yaz. Onaylanınca alanın yayına girer; 24 saat içinde ödeme gelmezse alan serbest kalır.</p><div class="row"><button class="go" onclick="location.reload()">Tamam</button></div></div></dialog>
+<script>
+const $=s=>document.querySelector(s),B=$('#board'),S=$('#sel');let C,P=[],pos=null,cur=null;
+const occ=(x,y,w,h)=>P.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y);
+async function load(){C=await(await fetch('/api/config')).json();P=await(await fetch('/api/parcels')).json();draw()}
+function draw(){B.querySelectorAll('.p').forEach(e=>e.remove());let sold=0;
+for(const p of P){const paid=p.status=='paid',e=document.createElement(paid?'a':'div');e.className='p'+(paid?'':' pend');
+Object.assign(e.style,{left:p.x+'%',top:p.y+'%',width:p.w+'%',height:p.h+'%'});
+if(paid){sold+=p.w*p.h;e.href=p.url;e.target='_blank';e.rel='noopener nofollow sponsored';e.title=p.title||p.url;
+const i=new Image();i.loading='lazy';i.alt=p.title||'';i.src='/api/img/'+p.id;e.append(i)}B.append(e)}
+const t=C.cols*C.rows;$('#s1').textContent=sold.toLocaleString('tr');$('#s2').textContent=(t-sold).toLocaleString('tr');$('#s3').textContent=C.price+' ₺'}
+const cell=e=>{const r=B.getBoundingClientRect();return[Math.min(C.cols-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*C.cols))),Math.min(C.rows-1,Math.max(0,Math.floor((e.clientY-r.top)/r.height*C.rows)))]};
+const box=(a,b)=>({x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0])+1,h:Math.abs(a[1]-b[1])+1});
+function show(s,bad){Object.assign(S.style,{display:'block',left:s.x+'%',top:s.y+'%',width:s.w+'%',height:s.h+'%',borderColor:bad?'#999':'',background:bad?'rgba(120,120,120,.2)':''})}
+B.addEventListener('pointerdown',e=>{if(e.target.closest('.p'))return;pos=cell(e);B.setPointerCapture(e.pointerId);show(box(pos,pos))});
+B.addEventListener('pointermove',e=>{if(!pos)return;const s=box(pos,cell(e));show(s,occ(s.x,s.y,s.w,s.h))});
+B.addEventListener('pointerup',e=>{if(!pos)return;const s=box(pos,cell(e));pos=null;
+if(occ(s.x,s.y,s.w,s.h)){S.style.display='none';return}cur=s;
+$('#sum').textContent=`${s.w}×${s.h} = ${s.w*s.h} kare · ${s.w*s.h*C.price} ₺`;$('#err').textContent='';$('#dlg').showModal()});
+$('#cancel').onclick=()=>{$('#dlg').close();S.style.display='none'};
+function toImg(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{let sc=2;
+ while(sc>=0.5){const W=Math.round(cur.w*C.cell*sc),H=Math.round(cur.h*C.cell*sc),c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d'),k=Math.max(W/i.width,H/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,(W-w)/2,(H-h)/2,w,h);
+ for(const q of[.85,.7,.55,.4]){const d=c.toDataURL('image/webp',q);if(d.length<55000)return ok(d)}sc-=.5}no()};i.onerror=no;i.src=URL.createObjectURL(file)})}
+$('#f').onsubmit=async e=>{e.preventDefault();const ok=$('#ok');ok.disabled=true;$('#err').textContent='';
+try{const img=await toImg($('#file').files[0]);
+const r=await fetch('/api/buy',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...cur,url:$('#url').value,title:$('#title').value,email:$('#email').value,img})});
+const d=await r.json();if(!r.ok)throw d.error;
+$('#f').hidden=true;$('#done').hidden=false;$('#code').textContent=d.code;$('#amt').textContent='Tutar: '+d.total+' ₺';$('#pinfo').textContent=d.pay}
+catch(x){$('#err').textContent=typeof x=='string'?x:'Görsel işlenemedi, başka bir görsel dene.';ok.disabled=false}};
+load();
+</script></html>
