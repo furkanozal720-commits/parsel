@@ -17,111 +17,132 @@
   --bg:#f4f6fa;
   --white:#fff;
 }
+
 *{box-sizing:border-box}
+
 body{
   margin:0;
   background:var(--bg);
   color:var(--ink);
   font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;
 }
+
 header,main,footer{
-  max-width:1100px;
+  width:100%;
+  max-width:1550px;
   margin:0 auto;
-  padding:0 20px;
+  padding:0 25px;
 }
+
 header{
   padding-top:55px;
-  padding-bottom:30px;
+  padding-bottom:35px;
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:25px;
   flex-wrap:wrap;
 }
+
 .brand{
   display:flex;
   align-items:center;
   gap:12px;
 }
+
 .logo{
-  width:45px;
-  height:45px;
+  width:48px;
+  height:48px;
   background:var(--navy);
   color:white;
   display:grid;
   place-items:center;
   border-radius:13px;
-  font-size:22px;
+  font-size:23px;
   font-weight:800;
 }
+
 h1{
-  font:700 42px/1.05 Georgia,serif;
+  font:700 46px/1.05 Georgia,serif;
   margin:0;
   letter-spacing:-1.5px;
   color:var(--navy);
 }
+
 .sub{
   margin:13px 0 0;
   color:var(--mut);
-  max-width:570px;
-  font-size:15px;
+  max-width:650px;
+  font-size:16px;
   line-height:1.8;
 }
+
 .stats{
   display:flex;
-  gap:12px;
+  gap:14px;
   flex-wrap:wrap;
 }
+
 .stats div{
-  min-width:105px;
+  min-width:120px;
   background:white;
   border:1px solid var(--line);
-  padding:13px 17px;
-  border-radius:13px;
-  box-shadow:0 5px 18px rgba(20,36,61,.04);
+  padding:17px 20px;
+  border-radius:14px;
+  box-shadow:0 5px 18px rgba(20,36,61,.05);
 }
+
 .stats b{
   display:block;
-  font:700 25px Georgia,serif;
+  font:700 27px Georgia,serif;
   color:var(--navy);
 }
+
 .stats span{
-  font-size:10px;
+  font-size:11px;
   letter-spacing:.07em;
   text-transform:uppercase;
   color:var(--mut);
   font-weight:700;
 }
-main{padding-top:12px}
+
+main{
+  padding-top:15px;
+}
+
 .board-card{
   background:white;
   border:1px solid var(--line);
-  border-radius:19px;
-  padding:15px;
+  border-radius:20px;
+  padding:24px;
   box-shadow:0 12px 35px rgba(20,36,61,.07);
 }
+
 .board-heading{
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:10px;
   flex-wrap:wrap;
-  padding:5px 5px 15px;
+  padding:5px 5px 18px;
 }
+
 .board-heading strong{
   color:var(--navy);
-  font-size:16px;
+  font-size:18px;
 }
+
 .board-heading span{
   color:var(--mut);
-  font-size:12px;
+  font-size:13px;
 }
+
 #board{
   position:relative;
   width:100%;
   aspect-ratio:20/10;
   border:1px solid #d8dee9;
-  border-radius:10px;
+  border-radius:11px;
   background-color:#fff;
   background-image:
     linear-gradient(var(--line) 1px,transparent 1px),
@@ -133,6 +154,7 @@ main{padding-top:12px}
   user-select:none;
   -webkit-user-select:none;
 }
+
 .p{
   position:absolute;
   background:white;
@@ -140,6 +162,7 @@ main{padding-top:12px}
   display:block;
   outline:1px solid white;
 }
+
 .p img{
   width:100%;
   height:100%;
@@ -147,16 +170,19 @@ main{padding-top:12px}
   object-fit:fill;
   -webkit-user-drag:none;
 }
+
 a.p:hover{
   outline:2px solid var(--acc);
   z-index:2;
 }
+
 .pend{
   background:repeating-linear-gradient(
     135deg,#fff 0 5px,#eceef1 5px 10px
   );
   cursor:not-allowed;
 }
+
 #sel{
   position:absolute;
   border:2px solid var(--acc);
@@ -164,71 +190,85 @@ a.p:hover{
   pointer-events:none;
   display:none;
 }
+
 .legend{
   display:flex;
   align-items:center;
-  gap:18px;
+  gap:20px;
   flex-wrap:wrap;
-  padding:14px 5px 3px;
+  padding:17px 5px 3px;
   color:var(--mut);
-  font-size:12px;
+  font-size:13px;
 }
+
 .legend-item{
   display:flex;
   align-items:center;
   gap:7px;
 }
+
 .legend-color{
-  width:12px;
-  height:12px;
+  width:13px;
+  height:13px;
   border-radius:3px;
   background:white;
   border:1px solid #d8dee9;
 }
+
 .legend-color.pending{
-  background:repeating-linear-gradient(135deg,#fff 0 3px,#ddd 3px 6px);
+  background:repeating-linear-gradient(
+    135deg,#fff 0 3px,#ddd 3px 6px
+  );
 }
+
 #tip{
-  margin:18px 2px 0;
+  margin:20px 2px 0;
   color:var(--mut);
-  font-size:13px;
+  font-size:14px;
 }
+
 .info-grid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
-  gap:15px;
-  margin-top:30px;
+  gap:18px;
+  margin-top:35px;
 }
+
 .info-card{
   background:white;
   border:1px solid var(--line);
-  border-radius:15px;
-  padding:20px;
+  border-radius:16px;
+  padding:25px;
 }
+
 .info-card strong{
   display:block;
   color:var(--navy);
-  font-size:15px;
-  margin-bottom:5px;
+  font-size:17px;
+  margin-bottom:7px;
 }
+
 .info-card p{
   color:var(--mut);
-  font-size:13px;
+  font-size:14px;
   margin:0;
 }
+
 .info-icon{
-  font-size:22px;
-  margin-bottom:8px;
+  font-size:25px;
+  margin-bottom:10px;
 }
+
 footer{
-  margin-top:38px;
-  padding-top:25px;
-  padding-bottom:45px;
+  margin-top:45px;
+  padding-top:28px;
+  padding-bottom:50px;
   border-top:1px solid #e0e5ed;
   color:var(--mut);
-  font-size:12px;
+  font-size:13px;
   text-align:center;
 }
+
 dialog{
   border:0;
   border-radius:18px;
@@ -237,21 +277,25 @@ dialog{
   box-shadow:0 25px 80px rgba(0,0,0,.22);
   color:var(--ink);
 }
+
 dialog::backdrop{
   background:rgba(15,25,42,.55);
   backdrop-filter:blur(3px);
 }
+
 h2{
   font:700 24px Georgia,serif;
   margin:0 0 7px;
   color:var(--navy);
 }
+
 label{
   display:block;
   font-size:13px;
   margin:15px 0 5px;
   font-weight:700;
 }
+
 input{
   width:100%;
   padding:12px;
@@ -260,15 +304,18 @@ input{
   font:inherit;
   background:white;
 }
+
 input:focus{
   outline:2px solid var(--acc);
   border-color:transparent;
 }
+
 .row{
   display:flex;
   gap:10px;
   margin-top:20px;
 }
+
 button{
   font:inherit;
   font-weight:700;
@@ -277,28 +324,39 @@ button{
   border:0;
   cursor:pointer;
 }
+
 .go{
   background:var(--acc);
   color:white;
   flex:1;
 }
-.go:hover{background:#c94829}
+
+.go:hover{
+  background:#c94829;
+}
+
 .no{
   background:#edf0f5;
   color:var(--navy);
 }
-.go:disabled{opacity:.5}
+
+.go:disabled{
+  opacity:.5;
+}
+
 #err{
   color:#b3261e;
   font-size:13px;
   margin-top:10px;
   min-height:18px;
 }
+
 .sum{
   color:var(--mut);
   margin:0;
   font-size:14px;
 }
+
 .pay{
   background:#f3f5f9;
   border:1px solid var(--line);
@@ -308,18 +366,68 @@ button{
   font-size:14px;
   word-break:break-word;
 }
-#done p{line-height:1.7}
+
+#done p{
+  line-height:1.7;
+}
 
 @media(max-width:700px){
-  header{padding-top:30px}
-  h1{font-size:35px}
-  .stats{width:100%;gap:7px}
-  .stats div{flex:1;min-width:0;padding:11px 9px}
-  .stats b{font-size:21px}
-  .stats span{font-size:9px}
-  .board-card{padding:8px;border-radius:13px}
-  .info-grid{grid-template-columns:1fr}
-  #tip{font-size:12px}
+  header{
+    padding-top:30px;
+  }
+
+  h1{
+    font-size:35px;
+  }
+
+  .sub{
+    font-size:14px;
+  }
+
+  .stats{
+    width:100%;
+    gap:7px;
+  }
+
+  .stats div{
+    flex:1;
+    min-width:0;
+    padding:12px 9px;
+  }
+
+  .stats b{
+    font-size:21px;
+  }
+
+  .stats span{
+    font-size:9px;
+  }
+
+  .board-card{
+    padding:10px;
+    border-radius:13px;
+  }
+
+  .board-heading strong{
+    font-size:15px;
+  }
+
+  .board-heading span{
+    font-size:11px;
+  }
+
+  .info-grid{
+    grid-template-columns:1fr;
+  }
+
+  #tip{
+    font-size:12px;
+  }
+
+  header,main,footer{
+    padding-left:12px;
+    padding-right:12px;
+  }
 }
 </style>
 </head>
@@ -332,6 +440,7 @@ button{
       <div class="logo">P</div>
       <h1>Parsel</h1>
     </div>
+
     <p class="sub">
       Dijital dünyada markana yer aç.
       Reklam alanını seç, görselini yayınla ve
@@ -349,6 +458,7 @@ button{
 <main>
 
   <div class="board-card">
+
     <div class="board-heading">
       <strong>Reklam alanını keşfet</strong>
       <span>20 yatay · 10 dikey</span>
@@ -363,11 +473,13 @@ button{
         <div class="legend-color"></div>
         Boş alan
       </div>
+
       <div class="legend-item">
         <div class="legend-color pending"></div>
         Ödeme bekleniyor
       </div>
     </div>
+
   </div>
 
   <p id="tip">
@@ -376,6 +488,7 @@ button{
   </p>
 
   <div class="info-grid">
+
     <div class="info-card">
       <div class="info-icon">▦</div>
       <strong>Alanını kendin seç</strong>
@@ -393,6 +506,7 @@ button{
       <strong>Web sitene yönlendir</strong>
       <p>Reklam görseline tıklayan ziyaretçiler web siteni açabilir.</p>
     </div>
+
   </div>
 
 </main>
@@ -405,6 +519,7 @@ button{
 <dialog id="dlg">
 
   <form id="f" method="dialog">
+
     <h2>Reklam alanını satın al</h2>
     <p class="sum" id="sum"></p>
 
@@ -426,9 +541,11 @@ button{
       <button type="button" class="no" id="cancel">Vazgeç</button>
       <button class="go" id="ok">Siparişi oluştur</button>
     </div>
+
   </form>
 
   <div id="done" hidden>
+
     <h2>Sipariş oluşturuldu</h2>
     <p class="sum">Ödeme bilgilerin:</p>
 
@@ -447,6 +564,7 @@ button{
     <div class="row">
       <button class="go" onclick="location.reload()">Tamam</button>
     </div>
+
   </div>
 
 </dialog>
@@ -454,6 +572,7 @@ button{
 <script>
 const $=s=>document.querySelector(s);
 const B=$('#board'),S=$('#sel');
+
 let C,P=[],pos=null,cur=null;
 
 const occ=(x,y,w,h)=>
@@ -468,10 +587,12 @@ async function load(){
     P=await(await fetch('/api/parcels')).json();
 
     B.style.aspectRatio=C.cols+'/'+C.rows;
+
     B.style.backgroundSize=
       100/C.cols+'% '+100/C.rows+'%';
 
     draw();
+
   }catch(e){
     $('#tip').textContent=
       'Alanlar yüklenemedi. Lütfen sayfayı yenileyin.';
@@ -479,11 +600,15 @@ async function load(){
 }
 
 function draw(){
+
   B.querySelectorAll('.p').forEach(e=>e.remove());
+
   let sold=0;
 
   for(const p of P){
+
     const paid=p.status=='paid';
+
     const e=document.createElement(paid?'a':'div');
 
     e.className='p'+(paid?'':' pend');
@@ -496,16 +621,20 @@ function draw(){
     });
 
     if(paid){
+
       sold+=p.w*p.h;
+
       e.href=p.url;
       e.target='_blank';
       e.rel='noopener nofollow sponsored';
       e.title=p.title||p.url;
 
       const i=new Image();
+
       i.loading='lazy';
       i.alt=p.title||'';
       i.src='/api/img/'+p.id;
+
       e.append(i);
     }
 
@@ -520,12 +649,14 @@ function draw(){
 }
 
 const cell=e=>{
+
   const r=B.getBoundingClientRect();
 
   return[
     Math.min(C.cols-1,Math.max(0,
       Math.floor((e.clientX-r.left)/r.width*C.cols)
     )),
+
     Math.min(C.rows-1,Math.max(0,
       Math.floor((e.clientY-r.top)/r.height*C.rows)
     ))
@@ -540,6 +671,7 @@ const box=(a,b)=>({
 });
 
 function show(s,bad){
+
   Object.assign(S.style,{
     display:'block',
     left:s.x/C.cols*100+'%',
@@ -552,28 +684,37 @@ function show(s,bad){
 }
 
 B.addEventListener('pointerdown',e=>{
+
   if(e.target.closest('.p'))return;
 
   pos=cell(e);
+
   B.setPointerCapture(e.pointerId);
+
   show(box(pos,pos));
 });
 
 B.addEventListener('pointermove',e=>{
+
   if(!pos)return;
 
   const s=box(pos,cell(e));
+
   show(s,occ(s.x,s.y,s.w,s.h));
 });
 
 B.addEventListener('pointerup',e=>{
+
   if(!pos)return;
 
   const s=box(pos,cell(e));
+
   pos=null;
 
   if(occ(s.x,s.y,s.w,s.h)){
+
     S.style.display='none';
+
     return;
   }
 
@@ -583,37 +724,48 @@ B.addEventListener('pointerup',e=>{
     `${s.w}×${s.h} = ${s.w*s.h} kare · ${s.w*s.h*C.price} ₺`;
 
   $('#err').textContent='';
+
   $('#dlg').showModal();
 });
 
 $('#cancel').onclick=()=>{
+
   $('#dlg').close();
+
   S.style.display='none';
 };
 
 function toImg(file){
+
   return new Promise((ok,no)=>{
+
     const i=new Image();
 
     i.onload=()=>{
+
       let sc=1;
 
       while(sc>=0.25){
+
         const W=Math.round(cur.w*C.cell*sc);
         const H=Math.round(cur.h*C.cell*sc);
+
         const c=document.createElement('canvas');
 
         c.width=W;
         c.height=H;
 
         const x=c.getContext('2d');
+
         const k=Math.max(W/i.width,H/i.height);
+
         const w=i.width*k;
         const h=i.height*k;
 
         x.drawImage(i,(W-w)/2,(H-h)/2,w,h);
 
         for(const q of[.85,.7,.55,.4]){
+
           const d=c.toDataURL('image/webp',q);
 
           if(d.length<55000)return ok(d);
@@ -626,28 +778,43 @@ function toImg(file){
     };
 
     i.onerror=no;
+
     i.src=URL.createObjectURL(file);
   });
 }
 
 $('#f').onsubmit=async e=>{
+
   e.preventDefault();
 
   const ok=$('#ok');
+
   ok.disabled=true;
+
   $('#err').textContent='';
 
   try{
+
     const img=await toImg($('#file').files[0]);
 
     const r=await fetch('/api/buy',{
+
       method:'POST',
-      headers:{'content-type':'application/json'},
+
+      headers:{
+        'content-type':'application/json'
+      },
+
       body:JSON.stringify({
+
         ...cur,
+
         url:$('#url').value,
+
         title:$('#title').value,
+
         email:$('#email').value,
+
         img
       })
     });
@@ -657,13 +824,17 @@ $('#f').onsubmit=async e=>{
     if(!r.ok)throw d.error;
 
     $('#f').hidden=true;
+
     $('#done').hidden=false;
 
     $('#code').textContent=d.code;
+
     $('#amt').textContent='Tutar: '+d.total+' ₺';
+
     $('#pinfo').textContent=d.pay;
 
   }catch(x){
+
     $('#err').textContent=
       typeof x=='string'
       ?x
