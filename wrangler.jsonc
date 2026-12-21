@@ -16,7 +16,7 @@
     }
   ],
   "vars": {
-    "PRICE": "50",
+    "PRICE": "100",
     "PAY_INFO": "IBAN: TR00 0000 0000 0000 0000 0000 00 - Ad Soyad",
     "DAILY_WRITE_LIMIT": "1500"
   }
