@@ -51,6 +51,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .tag{padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
 .tag.pending{background:#fff3df;color:#9b6416}
 .tag.live{background:#e2f5eb;color:#18764d}
+.tag.claimed{background:#dbeafe;color:#1d4f9c}
 .details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:13px 0}
 .detail{min-width:0}
 .detail small{display:block;color:var(--mut);font-size:11px}
@@ -155,11 +156,12 @@ async function ld(){
       <div class="c">
         <div class="card-top">
           <span class="code">${esc(x.code)}</span>
-          <span class="tag pending">Ödeme bekliyor</span>
+          ${x.shopier_no?'<span class="tag claimed">Ödeme bildirildi</span>':'<span class="tag pending">Ödeme bekliyor</span>'}
         </div>
         <div class="details">
           <div class="detail"><small>Reklam alanı</small><strong>${x.w} × ${x.h} (${x.w*x.h} kare)</strong></div>
           <div class="detail"><small>Tutar</small><strong>${x.total} ₺</strong></div>
+          <div class="detail"><small>Shopier sipariş no</small><strong>${esc(x.shopier_no)||'Henüz girilmedi'}</strong></div>
           <div class="detail"><small>E-posta</small><strong>${esc(x.email)}</strong></div>
           <div class="detail"><small>Reklam başlığı</small><strong>${esc(x.title)||'Başlık yok'}</strong></div>
         </div>
