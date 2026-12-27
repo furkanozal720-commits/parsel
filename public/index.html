@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="tr">
 <head>
@@ -6,432 +5,77 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Parsel | Dijital Reklam Alanını Keşfet</title>
 <meta name="description" content="Parsel üzerinde reklam alanını seç, markanın görselini yayınla ve ziyaretçileri doğrudan web sitene yönlendir.">
-
 <style>
-:root{
-  --ink:#17243b;
-  --mut:#68758a;
-  --line:#e5eaf1;
-  --acc:#e45b36;
-  --navy:#14243d;
-  --bg:#f4f6fa;
-  --white:#fff;
-}
-
+:root{--ink:#17243b;--mut:#68758a;--line:#e5eaf1;--acc:#e45b36;--navy:#14243d;--bg:#f4f6fa;--white:#fff}
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;
-}
-
-header,main,footer{
-  width:100%;
-  max-width:1550px;
-  margin:0 auto;
-  padding:0 25px;
-}
-
-header{
-  padding-top:55px;
-  padding-bottom:35px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:25px;
-  flex-wrap:wrap;
-}
-
-.brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-
-.logo{
-  width:48px;
-  height:48px;
-  background:var(--navy);
-  color:white;
-  display:grid;
-  place-items:center;
-  border-radius:13px;
-  font-size:23px;
-  font-weight:800;
-}
-
-h1{
-  font:700 46px/1.05 Georgia,serif;
-  margin:0;
-  letter-spacing:-1.5px;
-  color:var(--navy);
-}
-
-.sub{
-  margin:13px 0 0;
-  color:var(--mut);
-  max-width:650px;
-  font-size:16px;
-  line-height:1.8;
-}
-
-.stats{
-  display:flex;
-  gap:14px;
-  flex-wrap:wrap;
-}
-
-.stats div{
-  min-width:120px;
-  background:white;
-  border:1px solid var(--line);
-  padding:17px 20px;
-  border-radius:14px;
-  box-shadow:0 5px 18px rgba(20,36,61,.05);
-}
-
-.stats b{
-  display:block;
-  font:700 27px Georgia,serif;
-  color:var(--navy);
-}
-
-.stats span{
-  font-size:11px;
-  letter-spacing:.07em;
-  text-transform:uppercase;
-  color:var(--mut);
-  font-weight:700;
-}
-
-main{
-  padding-top:15px;
-}
-
-.board-card{
-  background:white;
-  border:1px solid var(--line);
-  border-radius:20px;
-  padding:24px;
-  box-shadow:0 12px 35px rgba(20,36,61,.07);
-}
-
-.board-heading{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
-  padding:5px 5px 18px;
-}
-
-.board-heading strong{
-  color:var(--navy);
-  font-size:18px;
-}
-
-.board-heading span{
-  color:var(--mut);
-  font-size:13px;
-}
-
-#board{
-  position:relative;
-  width:100%;
-  aspect-ratio:20/10;
-  border:1px solid #d8dee9;
-  border-radius:11px;
-  background-color:#fff;
-  background-image:
-    linear-gradient(var(--line) 1px,transparent 1px),
-    linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:5% 10%;
-  touch-action:none;
-  overflow:hidden;
-  cursor:crosshair;
-  user-select:none;
-  -webkit-user-select:none;
-}
-
-.p{
-  position:absolute;
-  background:white;
-  overflow:hidden;
-  display:block;
-  outline:1px solid white;
-}
-
-.p img{
-  width:100%;
-  height:100%;
-  display:block;
-  object-fit:fill;
-  -webkit-user-drag:none;
-}
-
-a.p:hover{
-  outline:2px solid var(--acc);
-  z-index:2;
-}
-
-.pend{
-  background:repeating-linear-gradient(
-    135deg,#fff 0 5px,#eceef1 5px 10px
-  );
-  cursor:not-allowed;
-}
-
-#sel{
-  position:absolute;
-  border:2px solid var(--acc);
-  background:rgba(228,91,54,.14);
-  pointer-events:none;
-  display:none;
-}
-
-.legend{
-  display:flex;
-  align-items:center;
-  gap:20px;
-  flex-wrap:wrap;
-  padding:17px 5px 3px;
-  color:var(--mut);
-  font-size:13px;
-}
-
-.legend-item{
-  display:flex;
-  align-items:center;
-  gap:7px;
-}
-
-.legend-color{
-  width:13px;
-  height:13px;
-  border-radius:3px;
-  background:white;
-  border:1px solid #d8dee9;
-}
-
-.legend-color.pending{
-  background:repeating-linear-gradient(
-    135deg,#fff 0 3px,#ddd 3px 6px
-  );
-}
-
-#tip{
-  margin:20px 2px 0;
-  color:var(--mut);
-  font-size:14px;
-}
-
-.info-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:18px;
-  margin-top:35px;
-}
-
-.info-card{
-  background:white;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:25px;
-}
-
-.info-card strong{
-  display:block;
-  color:var(--navy);
-  font-size:17px;
-  margin-bottom:7px;
-}
-
-.info-card p{
-  color:var(--mut);
-  font-size:14px;
-  margin:0;
-}
-
-.info-icon{
-  font-size:25px;
-  margin-bottom:10px;
-}
-
-footer{
-  margin-top:45px;
-  padding-top:28px;
-  padding-bottom:50px;
-  border-top:1px solid #e0e5ed;
-  color:var(--mut);
-  font-size:13px;
-  text-align:center;
-}
-
-dialog{
-  border:0;
-  border-radius:18px;
-  padding:27px;
-  width:min(440px,92vw);
-  box-shadow:0 25px 80px rgba(0,0,0,.22);
-  color:var(--ink);
-}
-
-dialog::backdrop{
-  background:rgba(15,25,42,.55);
-  backdrop-filter:blur(3px);
-}
-
-h2{
-  font:700 24px Georgia,serif;
-  margin:0 0 7px;
-  color:var(--navy);
-}
-
-label{
-  display:block;
-  font-size:13px;
-  margin:15px 0 5px;
-  font-weight:700;
-}
-
-input{
-  width:100%;
-  padding:12px;
-  border:1px solid #d8dee9;
-  border-radius:9px;
-  font:inherit;
-  background:white;
-}
-
-input:focus{
-  outline:2px solid var(--acc);
-  border-color:transparent;
-}
-
-.row{
-  display:flex;
-  gap:10px;
-  margin-top:20px;
-}
-
-button{
-  font:inherit;
-  font-weight:700;
-  padding:12px 18px;
-  border-radius:9px;
-  border:0;
-  cursor:pointer;
-}
-
-.go{
-  background:var(--acc);
-  color:white;
-  flex:1;
-}
-
-.go:hover{
-  background:#c94829;
-}
-
-.no{
-  background:#edf0f5;
-  color:var(--navy);
-}
-
-.go:disabled{
-  opacity:.5;
-}
-
-#err{
-  color:#b3261e;
-  font-size:13px;
-  margin-top:10px;
-  min-height:18px;
-}
-
-.sum{
-  color:var(--mut);
-  margin:0;
-  font-size:14px;
-}
-
-.pay{
-  background:#f3f5f9;
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:15px;
-  margin:15px 0;
-  font-size:14px;
-  word-break:break-word;
-}
-
-#done p{
-  line-height:1.7;
-}
-
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+header,main,footer{width:100%;max-width:1550px;margin:0 auto;padding:0 25px}
+header{padding-top:55px;padding-bottom:35px;display:flex;justify-content:space-between;align-items:center;gap:25px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;background:var(--navy);color:white;display:grid;place-items:center;border-radius:13px;font-size:23px;font-weight:800}
+h1{font:700 46px/1.05 Georgia,serif;margin:0;letter-spacing:-1.5px;color:var(--navy)}
+.sub{margin:13px 0 0;color:var(--mut);max-width:650px;font-size:16px;line-height:1.8}
+.stats{display:flex;gap:14px;flex-wrap:wrap}
+.stats div{min-width:120px;background:white;border:1px solid var(--line);padding:17px 20px;border-radius:14px;box-shadow:0 5px 18px rgba(20,36,61,.05)}
+.stats b{display:block;font:700 27px Georgia,serif;color:var(--navy)}
+.stats span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:700}
+main{padding-top:15px}
+.board-card{background:white;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 35px rgba(20,36,61,.07)}
+.board-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:5px 5px 18px}
+.board-heading strong{color:var(--navy);font-size:18px}
+.board-heading span{color:var(--mut);font-size:13px}
+#board{position:relative;width:100%;aspect-ratio:20/10;border:1px solid #d8dee9;border-radius:11px;background-color:#fff;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:5% 10%;touch-action:none;overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.p{position:absolute;background:white;overflow:hidden;display:block;outline:1px solid white}
+.p img{width:100%;height:100%;display:block;object-fit:fill;-webkit-user-drag:none}
+a.p:hover{outline:2px solid var(--acc);z-index:2}
+.pend{background:repeating-linear-gradient(135deg,#fff 0 5px,#eceef1 5px 10px);cursor:not-allowed}
+#sel{position:absolute;border:2px solid var(--acc);background:rgba(228,91,54,.14);pointer-events:none;display:none}
+.legend{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:17px 5px 3px;color:var(--mut);font-size:13px}
+.legend-item{display:flex;align-items:center;gap:7px}
+.legend-color{width:13px;height:13px;border-radius:3px;background:white;border:1px solid #d8dee9}
+.legend-color.pending{background:repeating-linear-gradient(135deg,#fff 0 3px,#ddd 3px 6px)}
+#tip{margin:20px 2px 0;color:var(--mut);font-size:14px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:35px}
+.info-card{background:white;border:1px solid var(--line);border-radius:16px;padding:25px}
+.info-card strong{display:block;color:var(--navy);font-size:17px;margin-bottom:7px}
+.info-card p{color:var(--mut);font-size:14px;margin:0}
+.info-icon{font-size:25px;margin-bottom:10px}
+footer{margin-top:45px;padding-top:28px;padding-bottom:50px;border-top:1px solid #e0e5ed;color:var(--mut);font-size:13px;text-align:center}
+dialog{border:0;border-radius:18px;padding:27px;width:min(440px,92vw);box-shadow:0 25px 80px rgba(0,0,0,.22);color:var(--ink)}
+dialog::backdrop{background:rgba(15,25,42,.55);backdrop-filter:blur(3px)}
+h2{font:700 24px Georgia,serif;margin:0 0 7px;color:var(--navy)}
+label{display:block;font-size:13px;margin:15px 0 5px;font-weight:700}
+input{width:100%;padding:12px;border:1px solid #d8dee9;border-radius:9px;font:inherit;background:white}
+input:focus{outline:2px solid var(--acc);border-color:transparent}
+.row{display:flex;gap:10px;margin-top:20px}
+button{font:inherit;font-weight:700;padding:12px 18px;border-radius:9px;border:0;cursor:pointer}
+.go{background:var(--acc);color:white;flex:1}
+.go:hover{background:#c94829}
+a.go{display:block;text-align:center;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:700;margin:14px 0}
+.no{background:#edf0f5;color:var(--navy)}
+.go:disabled{opacity:.5}
+#err{color:#b3261e;font-size:13px;margin-top:10px;min-height:18px}
+.sum{color:var(--mut);margin:0;font-size:14px}
+.pay{background:#f3f5f9;border:1px solid var(--line);border-radius:10px;padding:15px;margin:15px 0;font-size:14px;word-break:break-word}
+#done p{line-height:1.7}
 @media(max-width:700px){
-  header{
-    padding-top:30px;
-  }
-
-  h1{
-    font-size:35px;
-  }
-
-  .sub{
-    font-size:14px;
-  }
-
-  .stats{
-    width:100%;
-    gap:7px;
-  }
-
-  .stats div{
-    flex:1;
-    min-width:0;
-    padding:12px 9px;
-  }
-
-  .stats b{
-    font-size:21px;
-  }
-
-  .stats span{
-    font-size:9px;
-  }
-
-  .board-card{
-    padding:10px;
-    border-radius:13px;
-  }
-
-  .board-heading strong{
-    font-size:15px;
-  }
-
-  .board-heading span{
-    font-size:11px;
-  }
-
-  .info-grid{
-    grid-template-columns:1fr;
-  }
-
-  #tip{
-    font-size:12px;
-  }
-
-  header,main,footer{
-    padding-left:12px;
-    padding-right:12px;
-  }
+header{padding-top:30px}
+h1{font-size:35px}
+.sub{font-size:14px}
+.stats{width:100%;gap:7px}
+.stats div{flex:1;min-width:0;padding:12px 9px}
+.stats b{font-size:21px}
+.stats span{font-size:9px}
+.board-card{padding:10px;border-radius:13px}
+.board-heading strong{font-size:15px}
+.board-heading span{font-size:11px}
+.info-grid{grid-template-columns:1fr}
+#tip{font-size:12px}
+header,main,footer{padding-left:12px;padding-right:12px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -440,14 +84,8 @@ button{
       <div class="logo">P</div>
       <h1>Parsel</h1>
     </div>
-
-    <p class="sub">
-      Dijital dünyada markana yer aç.
-      Reklam alanını seç, görselini yayınla ve
-      ziyaretçileri doğrudan web sitene yönlendir.
-    </p>
+    <p class="sub">Dijital dünyada markana yer aç. Reklam alanını seç, görselini yayınla ve ziyaretçileri doğrudan web sitene yönlendir.</p>
   </div>
-
   <div class="stats">
     <div><b id="s1">–</b><span>Satılan</span></div>
     <div><b id="s2">–</b><span>Boş alan</span></div>
@@ -456,59 +94,25 @@ button{
 </header>
 
 <main>
-
   <div class="board-card">
-
     <div class="board-heading">
       <strong>Reklam alanını keşfet</strong>
       <span>20 yatay · 10 dikey</span>
     </div>
-
-    <div id="board">
-      <div id="sel"></div>
-    </div>
-
+    <div id="board"><div id="sel"></div></div>
     <div class="legend">
-      <div class="legend-item">
-        <div class="legend-color"></div>
-        Boş alan
-      </div>
-
-      <div class="legend-item">
-        <div class="legend-color pending"></div>
-        Ödeme bekleniyor
-      </div>
+      <div class="legend-item"><div class="legend-color"></div>Boş alan</div>
+      <div class="legend-item"><div class="legend-color pending"></div>Ödeme bekleniyor</div>
     </div>
-
   </div>
 
-  <p id="tip">
-    Satın almak için boş alan üzerinde fareni veya parmağını sürükle.
-    İstediğin büyüklükte bir reklam alanı seçebilirsin.
-  </p>
+  <p id="tip">Satın almak için boş alan üzerinde fareni veya parmağını sürükle. İstediğin büyüklükte bir reklam alanı seçebilirsin.</p>
 
   <div class="info-grid">
-
-    <div class="info-card">
-      <div class="info-icon">▦</div>
-      <strong>Alanını kendin seç</strong>
-      <p>İhtiyacına uygun büyüklükte reklam alanını belirle.</p>
-    </div>
-
-    <div class="info-card">
-      <div class="info-icon">✦</div>
-      <strong>Markanı sergile</strong>
-      <p>Marka görselini yükle ve reklamını Parsel üzerinde yayınla.</p>
-    </div>
-
-    <div class="info-card">
-      <div class="info-icon">↗</div>
-      <strong>Web sitene yönlendir</strong>
-      <p>Reklam görseline tıklayan ziyaretçiler web siteni açabilir.</p>
-    </div>
-
+    <div class="info-card"><div class="info-icon">▦</div><strong>Alanını kendin seç</strong><p>İhtiyacına uygun büyüklükte reklam alanını belirle.</p></div>
+    <div class="info-card"><div class="info-icon">✦</div><strong>Markanı sergile</strong><p>Marka görselini yükle ve reklamını Parsel üzerinde yayınla.</p></div>
+    <div class="info-card"><div class="info-icon">↗</div><strong>Web sitene yönlendir</strong><p>Reklam görseline tıklayan ziyaretçiler web siteni açabilir.</p></div>
   </div>
-
 </main>
 
 <footer>
@@ -517,9 +121,7 @@ button{
 </footer>
 
 <dialog id="dlg">
-
   <form id="f" method="dialog">
-
     <h2>Reklam alanını satın al</h2>
     <p class="sum" id="sum"></p>
 
@@ -541,11 +143,9 @@ button{
       <button type="button" class="no" id="cancel">Vazgeç</button>
       <button class="go" id="ok">Siparişi oluştur</button>
     </div>
-
   </form>
 
   <div id="done" hidden>
-
     <h2>Sipariş oluşturuldu</h2>
     <p class="sum">Ödeme bilgilerin:</p>
 
@@ -555,111 +155,73 @@ button{
       <span id="pinfo"></span>
     </div>
 
-    <p class="sum">
-      Ödeme yaparken açıklama bölümüne sipariş kodunu yaz.
-      Ödeme onaylandığında reklam alanın yayına girer.
-      24 saat içinde ödeme gelmezse alan serbest kalır.
-    </p>
+    <a id="shop" class="go" target="_blank" rel="noopener" hidden>Kartla öde</a>
+
+    <p class="sum">Ödeme onaylandığında reklam alanın yayına girer. 24 saat içinde ödeme gelmezse alan serbest kalır.</p>
 
     <div class="row">
       <button class="go" onclick="location.reload()">Tamam</button>
     </div>
-
   </div>
-
 </dialog>
 
 <script>
 const $=s=>document.querySelector(s);
 const B=$('#board'),S=$('#sel');
-
 let C,P=[],pos=null,cur=null;
 
-const occ=(x,y,w,h)=>
-  P.some(p=>
-    x<p.x+p.w&&x+w>p.x&&
-    y<p.y+p.h&&y+h>p.y
-  );
+const occ=(x,y,w,h)=>P.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y);
 
 async function load(){
   try{
     C=await(await fetch('/api/config')).json();
     P=await(await fetch('/api/parcels')).json();
-
     B.style.aspectRatio=C.cols+'/'+C.rows;
-
-    B.style.backgroundSize=
-      100/C.cols+'% '+100/C.rows+'%';
-
+    B.style.backgroundSize=100/C.cols+'% '+100/C.rows+'%';
     draw();
-
   }catch(e){
-    $('#tip').textContent=
-      'Alanlar yüklenemedi. Lütfen sayfayı yenileyin.';
+    $('#tip').textContent='Alanlar yüklenemedi. Lütfen sayfayı yenileyin.';
   }
 }
 
 function draw(){
-
   B.querySelectorAll('.p').forEach(e=>e.remove());
-
   let sold=0;
-
   for(const p of P){
-
     const paid=p.status=='paid';
-
     const e=document.createElement(paid?'a':'div');
-
     e.className='p'+(paid?'':' pend');
-
     Object.assign(e.style,{
       left:p.x/C.cols*100+'%',
       top:p.y/C.rows*100+'%',
       width:p.w/C.cols*100+'%',
       height:p.h/C.rows*100+'%'
     });
-
     if(paid){
-
       sold+=p.w*p.h;
-
       e.href=p.url;
       e.target='_blank';
       e.rel='noopener nofollow sponsored';
       e.title=p.title||p.url;
-
       const i=new Image();
-
       i.loading='lazy';
       i.alt=p.title||'';
       i.src='/api/img/'+p.id;
-
       e.append(i);
     }
-
     B.append(e);
   }
-
   const t=C.cols*C.rows;
-
   $('#s1').textContent=sold.toLocaleString('tr');
   $('#s2').textContent=(t-sold).toLocaleString('tr');
   $('#s3').textContent=C.price+' ₺';
 }
 
 const cell=e=>{
-
   const r=B.getBoundingClientRect();
-
   return[
-    Math.min(C.cols-1,Math.max(0,
-      Math.floor((e.clientX-r.left)/r.width*C.cols)
-    )),
-
-    Math.min(C.rows-1,Math.max(0,
-      Math.floor((e.clientY-r.top)/r.height*C.rows)
-    ))
+    Math.min(C.cols-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*C.cols))),
+    Math.min(C.rows-1,Math.max(0,Math.floor((e.clientY-r.top)/r.height*C.rows)))
   ];
 };
 
@@ -671,7 +233,6 @@ const box=(a,b)=>({
 });
 
 function show(s,bad){
-
   Object.assign(S.style,{
     display:'block',
     left:s.x/C.cols*100+'%',
@@ -684,162 +245,100 @@ function show(s,bad){
 }
 
 B.addEventListener('pointerdown',e=>{
-
   if(e.target.closest('.p'))return;
-
   pos=cell(e);
-
   B.setPointerCapture(e.pointerId);
-
   show(box(pos,pos));
 });
 
 B.addEventListener('pointermove',e=>{
-
   if(!pos)return;
-
   const s=box(pos,cell(e));
-
   show(s,occ(s.x,s.y,s.w,s.h));
 });
 
 B.addEventListener('pointerup',e=>{
-
   if(!pos)return;
-
   const s=box(pos,cell(e));
-
   pos=null;
-
   if(occ(s.x,s.y,s.w,s.h)){
-
     S.style.display='none';
-
     return;
   }
-
   cur=s;
-
-  $('#sum').textContent=
-    `${s.w}×${s.h} = ${s.w*s.h} kare · ${s.w*s.h*C.price} ₺`;
-
+  $('#sum').textContent=`${s.w}×${s.h} = ${s.w*s.h} kare · ${s.w*s.h*C.price} ₺`;
   $('#err').textContent='';
-
   $('#dlg').showModal();
 });
 
 $('#cancel').onclick=()=>{
-
   $('#dlg').close();
-
   S.style.display='none';
 };
 
 function toImg(file){
-
   return new Promise((ok,no)=>{
-
     const i=new Image();
-
     i.onload=()=>{
-
       let sc=1;
-
       while(sc>=0.25){
-
         const W=Math.round(cur.w*C.cell*sc);
         const H=Math.round(cur.h*C.cell*sc);
-
         const c=document.createElement('canvas');
-
         c.width=W;
         c.height=H;
-
         const x=c.getContext('2d');
-
         const k=Math.max(W/i.width,H/i.height);
-
         const w=i.width*k;
         const h=i.height*k;
-
         x.drawImage(i,(W-w)/2,(H-h)/2,w,h);
-
         for(const q of[.85,.7,.55,.4]){
-
           const d=c.toDataURL('image/webp',q);
-
           if(d.length<55000)return ok(d);
         }
-
         sc-=0.25;
       }
-
       no();
     };
-
     i.onerror=no;
-
     i.src=URL.createObjectURL(file);
   });
 }
 
 $('#f').onsubmit=async e=>{
-
   e.preventDefault();
-
   const ok=$('#ok');
-
   ok.disabled=true;
-
   $('#err').textContent='';
-
   try{
-
     const img=await toImg($('#file').files[0]);
-
     const r=await fetch('/api/buy',{
-
       method:'POST',
-
-      headers:{
-        'content-type':'application/json'
-      },
-
+      headers:{'content-type':'application/json'},
       body:JSON.stringify({
-
         ...cur,
-
         url:$('#url').value,
-
         title:$('#title').value,
-
         email:$('#email').value,
-
         img
       })
     });
-
     const d=await r.json();
-
     if(!r.ok)throw d.error;
-
     $('#f').hidden=true;
-
     $('#done').hidden=false;
-
     $('#code').textContent=d.code;
-
-    $('#amt').textContent='Tutar: '+d.total+' ₺';
-
-    $('#pinfo').textContent=d.pay;
-
+    $('#amt').textContent='Tutar: '+d.total+' ₺ ('+d.cells+' parça)';
+    if(d.shopier){
+      const a=$('#shop');
+      a.href=d.shopier;
+      a.hidden=false;
+      $('#pinfo').textContent='Shopier sayfasında adet olarak '+d.cells+' seç ve sipariş notuna şu kodu yaz: '+d.code;
+    }else{
+      $('#pinfo').textContent=d.pay;
+    }
   }catch(x){
-
-    $('#err').textContent=
-      typeof x=='string'
-      ?x
-      :'Görsel işlenemedi, başka bir görsel dene.';
-
+    $('#err').textContent=typeof x=='string'?x:'Görsel işlenemedi, başka bir görsel dene.';
     ok.disabled=false;
   }
 };
