@@ -106,13 +106,13 @@ main{margin-top:25px;padding:0 13px}
   </div>
 
   <div class="stats">
-    <div class="stat"><span class="stat-label">Bekleyen sipariş</span><strong class="stat-value" id="st1">–</strong></div>
+    <div class="stat"><span class="stat-label">Ödeme bildirimi</span><strong class="stat-value" id="st1">–</strong></div>
     <div class="stat"><span class="stat-label">Yayındaki reklam</span><strong class="stat-value" id="st2">–</strong></div>
     <div class="stat"><span class="stat-label">Satılan kare</span><strong class="stat-value" id="st3">–</strong></div>
   </div>
 
   <section class="section">
-    <div class="section-head"><h2>Ödeme bekleyenler</h2><span class="count" id="pc">0 sipariş</span></div>
+    <div class="section-head"><h2>Ödeme bildirimleri</h2><span class="count" id="pc">0 sipariş</span></div>
     <div class="cards" id="a"><div class="empty">Yönetici girişi bekleniyor.</div></div>
   </section>
 
@@ -170,7 +170,7 @@ async function ld(){
           <button class="approve" onclick="act('approve',${JSON.stringify(x.id)})">✓ Ödeme geldi, onayla</button>
           <button class="danger" onclick="act('reject',${JSON.stringify(x.id)})">Siparişi sil</button>
         </div>
-      </div>`).join('')||'<div class="empty">Bekleyen sipariş bulunmuyor.</div>';
+      </div>`).join('')||'<div class="empty">Ödeme bildirimi gelen sipariş bulunmuyor.</div>';
 
     document.querySelector('#b').innerHTML=l.map(x=>{
       const left=Math.ceil((x.paid_at+30*D-Date.now())/D);

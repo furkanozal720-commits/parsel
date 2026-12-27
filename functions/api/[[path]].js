@@ -36,7 +36,7 @@ export async function onRequest({request:r,env,params}){
   if(!env.ADMIN_KEY||r.headers.get('x-admin-key')!==env.ADMIN_KEY)return J({error:'yetkisiz'},401);
 
   if(seg[1]==='pending'){
-   const {results}=await db.prepare("SELECT id,x,y,w,h,url,title,email,code,created,shopier_no,claimed_at FROM parcels WHERE status='pending' ORDER BY (claimed_at IS NULL),id DESC").all();
+   const {results}=await db.prepare("SELECT id,x,y,w,h,url,title,email,code,created,shopier_no,claimed_at FROM parcels WHERE status='pending' AND claimed_at IS NOT NULL ORDER BY claimed_at DESC").all();
    return J(results.map(x=>({...x,total:x.w*x.h*PRICE})));
   }
 
@@ -69,7 +69,7 @@ export async function onRequest({request:r,env,params}){
   const used=(await db.prepare('SELECT writes FROM usage WHERE day=?').bind(day).first())?.writes||0;
   if(used>=(+env.DAILY_WRITE_LIMIT||1500))return J({error:'Bugünlük kapasite doldu, yarın tekrar dene.'},429);
   await db.prepare('INSERT INTO usage(day,writes) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET writes=writes+1').bind(day).run();
-  const row=await db.prepare("SELECT w,h,title,email FROM parcels WHERE code=? AND status='pending'").bind(code).first();
+  const row=await db.prepare("SELECT w,h,url,title,email FROM parcels WHERE code=? AND status='pending'").bind(code).first();
   if(!row)return J({error:'Bu koda ait bekleyen bir sipariş bulunamadı.'},404);
   await db.prepare('UPDATE parcels SET shopier_no=?,claimed_at=? WHERE code=?').bind(no,now,code).run();
   await mailTo(env,'Parsel - Ödeme bildirimi: '+code,
@@ -78,6 +78,7 @@ export async function onRequest({request:r,env,params}){
 Sipariş kodu: ${code}
 Shopier sipariş numarası: ${no}
 Marka: ${row.title||'Belirtilmedi'}
+Web sitesi: ${row.url}
 Müşteri e-postası: ${row.email}
 Parça sayısı: ${row.w*row.h}
 Beklenen tutar: ${row.w*row.h*PRICE} TL
@@ -115,41 +116,6 @@ Shopier panelindeki siparişle (numara, adet, tutar) karşılaştırıp yönetim
   const total=w*h*PRICE;
 
   const ins=await db.prepare('INSERT INTO parcels(x,y,w,h,url,title,img,email,code,created) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(x,y,w,h,b.url,title,b.img,b.email,code,now).run();
-
-  // YENİ SİPARİŞ E-POSTA BİLDİRİMİ
-  try{
-   const mail=await fetch('https://api.resend.com/emails',{
-    method:'POST',
-    headers:{
-     'Authorization':'Bearer '+env.RESEND_API_KEY,
-     'Content-Type':'application/json'
-    },
-    body:JSON.stringify({
-     from:env.MAIL_FROM||'Parsel <onboarding@resend.dev>',
-     to:[env.ORDER_NOTIFY_EMAIL||'furkanozal720@gmail.com'],
-     subject:'Parsel - Yeni sipariş: '+code,
-     text:
-`Parsel platformuna yeni bir sipariş geldi!
-
-Sipariş kodu: ${code}
-Marka: ${title||'Belirtilmedi'}
-Web sitesi: ${b.url}
-Müşteri e-postası: ${b.email}
-
-Reklam alanı: ${w} x ${h}
-Toplam kare: ${w*h}
-Sipariş tutarı: ${total} TL
-
-Ödeme onayı için yönetim paneline giriş yap.`
-    })
-   });
-
-   if(!mail.ok){
-    console.error('E-posta gönderilemedi:',await mail.text());
-   }
-  }catch(mailError){
-   console.error('E-posta hatası:',mailError);
-  }
 
   return J({id:ins.meta.last_row_id,code,cells:w*h,total,pay:env.PAY_INFO||'',shopier:env.SHOPIER_LINK||''});
  }
