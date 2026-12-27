@@ -17,8 +17,8 @@
   ],
   "vars": {
     "PRICE": "100",
-    "PAY_INFO": "IBAN: TR43 0082 9000 0949 1644 7443 76 - Furkan Özal",
+    "PAY_INFO": "",
     "DAILY_WRITE_LIMIT": "1500",
-    "SHOPIER_LINK": "https://www.shopier.com/Furkanstyle/54728080"
+    "SHOPIER_LINK": "htps://www.shopier.com/Furkanstyle/54728080"
   }
 }
