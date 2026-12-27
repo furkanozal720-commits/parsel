@@ -1,4 +1,3 @@
-
 const J=(d,s=200,h={})=>new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json',...h}});
 const COLS=20,ROWS=10,CELL=200,HOLD=864e5,MAXP=1500;
 
@@ -31,7 +30,7 @@ export async function onRequest({request:r,env,params}){
 
   if(seg[1]==='pending'){
    const {results}=await db.prepare("SELECT id,x,y,w,h,url,title,email,code,created FROM parcels WHERE status='pending' ORDER BY id DESC").all();
-   return J(results);
+   return J(results.map(x=>({...x,total:x.w*x.h*PRICE})));
   }
 
   if(seg[1]==='live'){
@@ -121,7 +120,7 @@ Sipariş tutarı: ${total} TL
    console.error('E-posta hatası:',mailError);
   }
 
-  return J({id:ins.meta.last_row_id,code,total,pay:env.PAY_INFO||''});
+  return J({id:ins.meta.last_row_id,code,cells:w*h,total,pay:env.PAY_INFO||'',shopier:env.SHOPIER_LINK||''});
  }
  }catch(e){
   console.error(e);
