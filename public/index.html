@@ -90,7 +90,7 @@ header,main,footer{padding-left:12px;padding-right:12px}
   <div class="stats">
     <div><b id="s1">–</b><span>Satılan</span></div>
     <div><b id="s2">–</b><span>Boş alan</span></div>
-    <div><b id="s3">–</b><span>Kare fiyatı</span></div>
+    <div><b id="s3">–</b><span>Toplam alan</span></div>
   </div>
 </header>
 
@@ -103,12 +103,11 @@ header,main,footer{padding-left:12px;padding-right:12px}
     <div id="board"><div id="sel"></div></div>
     <div class="legend">
       <div class="legend-item"><div class="legend-color"></div>Boş alan</div>
-      <div class="legend-item"><div class="legend-color pending"></div>Ödeme bekleniyor</div>
+      <div class="legend-item"><div class="legend-color pending"></div>Onay bekleniyor</div>
     </div>
   </div>
 
   <p id="tip">Satın almak için boş alan üzerinde fareni veya parmağını sürükle. İstediğin büyüklükte bir reklam alanı seçebilirsin.</p>
-  <p style="margin:8px 2px 0"><a class="lnk" id="open2">Ödeme yaptım, Shopier sipariş numaramı bildirmek istiyorum</a></p>
 
   <div class="info-grid">
     <div class="info-card"><div class="info-icon">▦</div><strong>Alanını kendin seç</strong><p>İhtiyacına uygun büyüklükte reklam alanını belirle.</p></div>
@@ -119,12 +118,12 @@ header,main,footer{padding-left:12px;padding-right:12px}
 
 <footer>
   <p>Parsel · Dijital reklam alanı platformu</p>
-  <p>Satın alınan alanlar ödeme onaylandıktan sonra en az 1 ay yayında kalır.</p>
+  <p>Onaylanan reklam alanları en az 1 ay yayında kalır.</p>
 </footer>
 
 <dialog id="dlg">
   <form id="f" method="dialog">
-    <h2>Reklam alanını satın al</h2>
+    <h2>Reklam alanı başvurusu</h2>
     <p class="sum" id="sum"></p>
 
     <label>Web sitesi adresin</label>
@@ -143,56 +142,25 @@ header,main,footer{padding-left:12px;padding-right:12px}
 
     <div class="row">
       <button type="button" class="no" id="cancel">Vazgeç</button>
-      <button class="go" id="ok">Siparişi oluştur</button>
+      <button class="go" id="ok">Başvuruyu gönder</button>
     </div>
   </form>
 
   <div id="done" hidden>
-    <h2>Sipariş oluşturuldu</h2>
-    <p class="sum">Ödeme bilgilerin:</p>
-
-    <div class="pay">
-      <b id="code"></b><br>
-      <span id="amt"></span><br>
-      <span id="pinfo"></span>
-    </div>
-
-    <a id="shop" class="go" target="_blank" rel="noopener" hidden>Kartla öde</a>
-
-    <p class="sum">1) Yukarıdaki butonla Shopier'de ödemeyi yap. 2) Shopier'den aldığın <b>sipariş numarasını</b> buraya gelip bildir. Ödemen kontrol edilip onaylanınca reklam alanın yayına girer. 24 saat içinde ödeme gelmezse alan serbest kalır.</p>
-
+    <h2>Başvurun sıraya alındı</h2>
+    <p class="sum">Başvuru kodun:</p>
+    <div class="pay"><b id="code"></b></div>
+    <p class="sum">Başvurun onay için sıraya alındı. İncelenip onaylandığında reklam alanın yayına girecek.</p>
     <div class="row">
-      <button class="go" type="button" id="pay2">Ödemeyi yaptım, numaramı gir</button>
-      <button class="no" type="button" onclick="location.reload()">Kapat</button>
+      <button class="go" type="button" onclick="location.reload()">Tamam</button>
     </div>
-  </div>
-</dialog>
-
-<dialog id="dlg2">
-  <form id="f2" method="dialog">
-    <h2>Ödemeyi bildir</h2>
-    <p class="sum">Shopier'den aldığın sipariş numarasını gir. Ödemen kontrol edilip onaylanınca reklamın yayına girer.</p>
-    <label>Sipariş kodun</label>
-    <input id="c2" placeholder="Örn: P1AB2C" required>
-    <label>Shopier sipariş numaran</label>
-    <input id="n2" placeholder="Shopier'den gelen sipariş numarası" required>
-    <div id="err2" style="color:#b3261e;font-size:13px;margin-top:10px;min-height:18px"></div>
-    <div class="row">
-      <button type="button" class="no" id="cancel2">Vazgeç</button>
-      <button class="go" id="ok2">Ödemeyi bildir</button>
-    </div>
-  </form>
-  <div id="done2" hidden>
-    <h2>Bildirimin alındı</h2>
-    <p class="sum">Ödemen kontrol edilecek. Onaylandığında reklamın yayına girer.</p>
-    <div class="row"><button class="go" type="button" onclick="location.reload()">Tamam</button></div>
   </div>
 </dialog>
 
 <script>
 const $=s=>document.querySelector(s);
 const B=$('#board'),S=$('#sel');
-let C,P=[],pos=null,cur=null,lastCode='';
+let C,P=[],pos=null,cur=null;
 
 const occ=(x,y,w,h)=>P.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y);
 
@@ -238,7 +206,7 @@ function draw(){
   const t=C.cols*C.rows;
   $('#s1').textContent=sold.toLocaleString('tr');
   $('#s2').textContent=(t-sold).toLocaleString('tr');
-  $('#s3').textContent=C.price+' ₺';
+  $('#s3').textContent=t.toLocaleString('tr');
 }
 
 const cell=e=>{
@@ -290,7 +258,7 @@ B.addEventListener('pointerup',e=>{
     return;
   }
   cur=s;
-  $('#sum').textContent=`${s.w}×${s.h} = ${s.w*s.h} kare · ${s.w*s.h*C.price} ₺`;
+  $('#sum').textContent=`${s.w}×${s.h} = ${s.w*s.h} parça seçtin`;
   $('#err').textContent='';
   $('#dlg').showModal();
 });
@@ -352,48 +320,9 @@ $('#f').onsubmit=async e=>{
     $('#f').hidden=true;
     $('#done').hidden=false;
     $('#code').textContent=d.code;
-    lastCode=d.code;
-    $('#amt').textContent='Tutar: '+d.total+' ₺ ('+d.cells+' parça)';
-    if(d.shopier){
-      const a=$('#shop');
-      a.href=d.shopier;
-      a.hidden=false;
-      a.textContent='Shopier\'de öde ('+d.cells+' adet)';
-      $('#pinfo').textContent='Shopier sayfasında adet olarak '+d.cells+' seç ve sipariş notuna şu kodu yaz: '+d.code;
-    }else{
-      $('#pinfo').textContent=d.pay;
-    }
   }catch(x){
     $('#err').textContent=typeof x=='string'?x:'Görsel işlenemedi, başka bir görsel dene.';
     ok.disabled=false;
-  }
-};
-
-function open2(code){
-  if($('#dlg').open)$('#dlg').close();
-  $('#c2').value=code||'';
-  $('#err2').textContent='';
-  $('#f2').hidden=false;
-  $('#done2').hidden=true;
-  $('#dlg2').showModal();
-}
-$('#pay2').onclick=()=>open2(lastCode);
-$('#open2').onclick=e=>{e.preventDefault();open2('')};
-$('#cancel2').onclick=()=>$('#dlg2').close();
-$('#f2').onsubmit=async e=>{
-  e.preventDefault();
-  const b=$('#ok2');
-  b.disabled=true;
-  $('#err2').textContent='';
-  try{
-    const r=await fetch('/api/confirm',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:$('#c2').value,no:$('#n2').value})});
-    const d=await r.json();
-    if(!r.ok)throw d.error;
-    $('#f2').hidden=true;
-    $('#done2').hidden=false;
-  }catch(x){
-    $('#err2').textContent=typeof x=='string'?x:'Bildirim gönderilemedi, tekrar dene.';
-    b.disabled=false;
   }
 };
 

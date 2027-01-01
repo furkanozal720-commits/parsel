@@ -1,5 +1,5 @@
 const J=(d,s=200,h={})=>new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json',...h}});
-const COLS=20,ROWS=10,CELL=200,HOLD=864e5,MAXP=1500;
+const COLS=20,ROWS=10,CELL=200,HOLD=7*864e5,MAXP=1500;
 
 const mailTo=async(env,subject,text)=>{
  try{
@@ -13,7 +13,7 @@ export async function onRequest({request:r,env,params}){
  const LIVE=`(status='paid' OR created>${now-HOLD})`;
 
  try{
- if(path==='config')return J({cols:COLS,rows:ROWS,cell:CELL,price:PRICE,pay:env.PAY_INFO||''},200,{'cache-control':'public,max-age=300'});
+ if(path==='config')return J({cols:COLS,rows:ROWS,cell:CELL},200,{'cache-control':'public,max-age=300'});
 
  if(path==='parcels'){
   const cache=caches.default,key=new Request(new URL('/api/parcels',r.url));
@@ -36,8 +36,8 @@ export async function onRequest({request:r,env,params}){
   if(!env.ADMIN_KEY||r.headers.get('x-admin-key')!==env.ADMIN_KEY)return J({error:'yetkisiz'},401);
 
   if(seg[1]==='pending'){
-   const {results}=await db.prepare("SELECT id,x,y,w,h,url,title,email,code,created,shopier_no,claimed_at FROM parcels WHERE status='pending' AND claimed_at IS NOT NULL ORDER BY claimed_at DESC").all();
-   return J(results.map(x=>({...x,total:x.w*x.h*PRICE})));
+   const {results}=await db.prepare("SELECT id,x,y,w,h,url,title,email,code,created FROM parcels WHERE status='pending' ORDER BY id DESC").all();
+   return J(results);
   }
 
   if(seg[1]==='live'){
@@ -62,31 +62,6 @@ export async function onRequest({request:r,env,params}){
   return J({ok:true});
  }
 
- if(path==='confirm'&&r.method==='POST'){
-  const b=await r.json(),code=String(b.code||'').trim().toUpperCase(),no=String(b.no||'').trim();
-  if(!/^P[A-Z0-9]{5,7}$/.test(code)||!/^[A-Za-z0-9#\-_ ]{3,40}$/.test(no))return J({error:'Sipariş kodu veya Shopier sipariş numarası geçersiz.'},400);
-  const day=new Date().toISOString().slice(0,10);
-  const used=(await db.prepare('SELECT writes FROM usage WHERE day=?').bind(day).first())?.writes||0;
-  if(used>=(+env.DAILY_WRITE_LIMIT||1500))return J({error:'Bugünlük kapasite doldu, yarın tekrar dene.'},429);
-  await db.prepare('INSERT INTO usage(day,writes) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET writes=writes+1').bind(day).run();
-  const row=await db.prepare("SELECT w,h,url,title,email FROM parcels WHERE code=? AND status='pending'").bind(code).first();
-  if(!row)return J({error:'Bu koda ait bekleyen bir sipariş bulunamadı.'},404);
-  await db.prepare('UPDATE parcels SET shopier_no=?,claimed_at=? WHERE code=?').bind(no,now,code).run();
-  await mailTo(env,'Parsel - Ödeme bildirimi: '+code,
-`Bir müşteri ödemesini bildirdi.
-
-Sipariş kodu: ${code}
-Shopier sipariş numarası: ${no}
-Marka: ${row.title||'Belirtilmedi'}
-Web sitesi: ${row.url}
-Müşteri e-postası: ${row.email}
-Parça sayısı: ${row.w*row.h}
-Beklenen tutar: ${row.w*row.h*PRICE} TL
-
-Shopier panelindeki siparişle (numara, adet, tutar) karşılaştırıp yönetim panelinden onayla.`);
-  return J({ok:true});
- }
-
  if(path==='buy'&&r.method==='POST'){
   const day=new Date().toISOString().slice(0,10);
   const used=(await db.prepare('SELECT writes FROM usage WHERE day=?').bind(day).first())?.writes||0;
@@ -107,17 +82,30 @@ Shopier panelindeki siparişle (numara, adet, tutar) karşılaştırıp yönetim
   const cnt=(await db.prepare('SELECT COUNT(*) n FROM parcels').first()).n;
   if(cnt>=MAXP)return J({error:'Satış kapasitesi doldu'},409);
 
+  const pend=(await db.prepare("SELECT COUNT(*) n FROM parcels WHERE status='pending' AND email=?").bind(b.email).first()).n;
+  if(pend>=5)return J({error:'Onay bekleyen çok fazla başvurun var. Lütfen onaylanmalarını bekle.'},429);
+
   const clash=await db.prepare(`SELECT 1 FROM parcels WHERE ${LIVE} AND x<? AND x+w>? AND y<? AND y+h>?`).bind(x+w,x,y+h,y).first();
   if(clash)return J({error:'Seçtiğin alanın bir kısmı artık dolu'},409);
 
   const code='P'+Math.random().toString(36).slice(2,8).toUpperCase();
 
   const title=String(b.title||'').slice(0,60);
-  const total=w*h*PRICE;
 
   const ins=await db.prepare('INSERT INTO parcels(x,y,w,h,url,title,img,email,code,created) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(x,y,w,h,b.url,title,b.img,b.email,code,now).run();
 
-  return J({id:ins.meta.last_row_id,code,cells:w*h,total,pay:env.PAY_INFO||'',shopier:env.SHOPIER_LINK||''});
+  await mailTo(env,'Parsel - Yeni başvuru: '+code,
+`Parsel'e yeni bir reklam alanı başvurusu geldi.
+
+Başvuru kodu: ${code}
+Marka: ${title||'Belirtilmedi'}
+Web sitesi: ${b.url}
+Başvuran e-postası: ${b.email}
+Reklam alanı: ${w} x ${h} (${w*h} parça)
+
+İncelemek ve onaylamak için yönetim paneline giriş yap.`);
+
+  return J({id:ins.meta.last_row_id,code,cells:w*h});
  }
  }catch(e){
   console.error(e);

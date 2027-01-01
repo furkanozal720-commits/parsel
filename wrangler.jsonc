@@ -16,9 +16,6 @@
     }
   ],
   "vars": {
-    "PRICE": "100",
-    "PAY_INFO": "",
-    "DAILY_WRITE_LIMIT": "1500",
-    "SHOPIER_LINK": "htps://www.shopier.com/Furkanstyle/54728080"
+    "DAILY_WRITE_LIMIT": "1500"
   }
 }

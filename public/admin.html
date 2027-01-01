@@ -93,7 +93,7 @@ main{margin-top:25px;padding:0 13px}
 <main>
   <div class="welcome">
     <h1>Yönetim paneli</h1>
-    <p>Siparişleri, ödemeleri ve yayındaki reklamları buradan yönetebilirsin.</p>
+    <p>Başvuruları ve yayındaki reklamları buradan yönetebilirsin.</p>
   </div>
 
   <div class="login">
@@ -106,13 +106,13 @@ main{margin-top:25px;padding:0 13px}
   </div>
 
   <div class="stats">
-    <div class="stat"><span class="stat-label">Ödeme bildirimi</span><strong class="stat-value" id="st1">–</strong></div>
+    <div class="stat"><span class="stat-label">Onay bekleyen</span><strong class="stat-value" id="st1">–</strong></div>
     <div class="stat"><span class="stat-label">Yayındaki reklam</span><strong class="stat-value" id="st2">–</strong></div>
     <div class="stat"><span class="stat-label">Satılan kare</span><strong class="stat-value" id="st3">–</strong></div>
   </div>
 
   <section class="section">
-    <div class="section-head"><h2>Ödeme bildirimleri</h2><span class="count" id="pc">0 sipariş</span></div>
+    <div class="section-head"><h2>Onay bekleyenler</h2><span class="count" id="pc">0 başvuru</span></div>
     <div class="cards" id="a"><div class="empty">Yönetici girişi bekleniyor.</div></div>
   </section>
 
@@ -149,28 +149,26 @@ async function ld(){
     document.querySelector('#st1').textContent=p.length;
     document.querySelector('#st2').textContent=l.length;
     document.querySelector('#st3').textContent=l.reduce((t,x)=>t+x.w*x.h,0);
-    document.querySelector('#pc').textContent=p.length+' sipariş';
+    document.querySelector('#pc').textContent=p.length+' başvuru';
     document.querySelector('#lc').textContent=l.length+' reklam';
 
     document.querySelector('#a').innerHTML=p.map(x=>`
       <div class="c">
         <div class="card-top">
           <span class="code">${esc(x.code)}</span>
-          ${x.shopier_no?'<span class="tag claimed">Ödeme bildirildi</span>':'<span class="tag pending">Ödeme bekliyor</span>'}
+          <span class="tag pending">Onay bekliyor</span>
         </div>
         <div class="details">
           <div class="detail"><small>Reklam alanı</small><strong>${x.w} × ${x.h} (${x.w*x.h} kare)</strong></div>
-          <div class="detail"><small>Tutar</small><strong>${x.total} ₺</strong></div>
-          <div class="detail"><small>Shopier sipariş no</small><strong>${esc(x.shopier_no)||'Henüz girilmedi'}</strong></div>
           <div class="detail"><small>E-posta</small><strong>${esc(x.email)}</strong></div>
           <div class="detail"><small>Reklam başlığı</small><strong>${esc(x.title)||'Başlık yok'}</strong></div>
         </div>
         <a class="site-link" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a>
         <div class="card-actions">
-          <button class="approve" onclick="act('approve',${JSON.stringify(x.id)})">✓ Ödeme geldi, onayla</button>
-          <button class="danger" onclick="act('reject',${JSON.stringify(x.id)})">Siparişi sil</button>
+          <button class="approve" onclick="act('approve',${JSON.stringify(x.id)})">✓ Onayla ve yayınla</button>
+          <button class="danger" onclick="act('reject',${JSON.stringify(x.id)})">Reddet ve sil</button>
         </div>
-      </div>`).join('')||'<div class="empty">Ödeme bildirimi gelen sipariş bulunmuyor.</div>';
+      </div>`).join('')||'<div class="empty">Onay bekleyen başvuru bulunmuyor.</div>';
 
     document.querySelector('#b').innerHTML=l.map(x=>{
       const left=Math.ceil((x.paid_at+30*D-Date.now())/D);
@@ -200,7 +198,7 @@ async function ld(){
 }
 
 async function act(t,id){
-  const q=t==='approve'?'Bu siparişin ödemesinin geldiğini onaylıyor musun?':'Bu reklamı/siparişi silmek istediğine emin misin?';
+  const q=t==='approve'?'Bu başvuruyu onaylayıp yayına almak istiyor musun?':'Bu reklamı/siparişi silmek istediğine emin misin?';
   if(!confirm(q))return;
   try{
     const r=await fetch('/api/admin/'+t,{method:'POST',headers:H(),body:JSON.stringify({id})});
